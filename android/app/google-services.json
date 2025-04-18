@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "256772951674",
+    "project_id": "greflashcards-bb727",
+    "storage_bucket": "greflashcards-bb727.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:256772951674:android:9c40c418338c9ed76935c3",
+        "android_client_info": {
+          "package_name": "com.gre.prep.gre_prep"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQxf4TvYPVRqkB8UcDKMWAxaipi4RY23w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
