@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get.dart';
+import 'package:gre_prep/blocs/app/app_bloc.dart';
+import 'package:gre_prep/constants/colors.dart';
+import 'package:gre_prep/models/app_word_activity_model.dart';
+import 'package:gre_prep/routes/app_routes.dart';
+
+import '../../../models/deck_model.dart';
+
+class DeckCard extends StatelessWidget {
+  final Deck deck;
+
+  const DeckCard({super.key, required this.deck});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AppBloc, AppState>(
+      buildWhen: (p, c) => p.wordActivity != c.wordActivity,
+      builder: (context, appState) {
+        final total = deck.words.length;
+        final List<String> deckWordIds = deck.words.map((a) => a.id).toList();
+        int mastered = 0;
+        int viewed = 0;
+        for (var wordId in deckWordIds) {
+          AppWordActivity? wordActivity = appState.wordActivity[wordId];
+          if (wordActivity != null) {
+            mastered = wordActivity.reps >= 3 ? mastered + 1 : mastered;
+            viewed = wordActivity.viewed ? viewed + 1 : viewed;
+          }
+        }
+        final isDeckNew = viewed == 0;
+        final isDeckCompleted = mastered == total;
+
+        return InkWell(
+          onTap: () {
+            Get.toNamed(Routes.flashcardsDeck, parameters: {'deckId': deck.id});
+          },
+          child: Card(
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            elevation: 4,
+            color:
+                isDeckNew
+                    ? Color(0xFFD4D8E0)
+                    : isDeckCompleted
+                    ? Color(0xfffac4c5)
+                    : Color(0xFFFAE9B9),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(FontAwesomeIcons.solidCircle, size: 10),
+                          SizedBox(width: 12),
+                          Text(
+                            deck.deckName,
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          Spacer(),
+                          Text(
+                            isDeckNew ? '$total words' : '${(mastered / total * 100).toStringAsFixed(0)}%',
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 20),
+                          ),
+                          if (!isDeckNew) ...{
+                            SizedBox(width: 4),
+                            Tooltip(
+                              message: "Words mastered",
+                              triggerMode: TooltipTriggerMode.tap,
+                              child: Icon(FontAwesomeIcons.circleInfo, size: 14),
+                            ),
+                          },
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      if (!isDeckNew && !isDeckCompleted) ...{
+                        Text(
+                          '$viewed of $total words viewed',
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(),
+                        ),
+                        const SizedBox(height: 4),
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: viewed / total),
+                          duration: const Duration(milliseconds: 800),
+                          builder: (context, value, _) {
+                            return LinearProgressIndicator(
+                              value: value,
+                              color: Color(0xFFEFB805),
+                              backgroundColor: Colors.grey.shade100,
+                            );
+                          },
+                        ),
+                      },
+                    ],
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color:
+                        isDeckNew
+                            ? AppColors.accent
+                            : isDeckCompleted
+                            ? Color(0xffec6b6e)
+                            : Color(0xFFEFB805),
+                    borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12)),
+                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isDeckNew
+                            ? FontAwesomeIcons.play
+                            : isDeckCompleted
+                            ? FontAwesomeIcons.solidCircleCheck
+                            : FontAwesomeIcons.clockRotateLeft,
+                        size: 16,
+                        color: AppColors.primaryWhite,
+                      ),
+                      Spacer(),
+                      Text(
+                        isDeckNew
+                            ? 'Start Your Practice'
+                            : isDeckCompleted
+                            ? 'Mastered $total words'
+                            : 'Resume Your Practice',
+                        style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(FontAwesomeIcons.arrowRight, color: AppColors.primaryWhite, size: 16),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

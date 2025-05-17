@@ -1,24 +1,36 @@
 import 'package:flutter/material.dart';
+
 import '../constants/colors.dart';
 
 class AppTheme {
+  static final _baseLight = ThemeData.light();
+
   static final lightTheme = ThemeData(
     brightness: Brightness.light,
     primaryColor: AppColors.primary,
     scaffoldBackgroundColor: AppColors.bgLight,
-    colorScheme: ColorScheme.light(
-      primary: AppColors.primary,
-      secondary: AppColors.accent,
+    iconTheme: IconThemeData(color: AppColors.iconColor, size: 20),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      linearTrackColor: AppColors.progressBarTrackBackground,
+      linearMinHeight: 8,
+      borderRadius: BorderRadius.circular(12),
     ),
+    listTileTheme: ListTileThemeData(textColor: AppColors.textColor, iconColor: AppColors.iconColor),
+    textTheme: _baseLight.textTheme.apply(bodyColor: AppColors.textColor, displayColor: AppColors.textColor),
+    colorScheme: ColorScheme.light(primary: AppColors.primary, secondary: AppColors.accent),
   );
 
   static final darkTheme = ThemeData(
     brightness: Brightness.dark,
     primaryColor: AppColors.primary,
+    appBarTheme: AppBarTheme(backgroundColor: AppColors.bgDark),
     scaffoldBackgroundColor: AppColors.bgDark,
-    colorScheme: ColorScheme.dark(
-      primary: AppColors.primary,
-      secondary: AppColors.accent,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      linearTrackColor: AppColors.bgDarkSecondary,
+      linearMinHeight: 8,
+      borderRadius: BorderRadius.circular(12),
     ),
+    drawerTheme: DrawerThemeData(backgroundColor: AppColors.bgDark),
+    colorScheme: ColorScheme.dark(primary: AppColors.primary, secondary: AppColors.accent),
   );
 }

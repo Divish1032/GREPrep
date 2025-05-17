@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:gre_prep/services/app_service.dart';
 
+import 'blocs/app/app_bloc.dart';
 import 'blocs/auth/auth_bloc.dart';
 import 'firebase_options.dart';
 import 'localization/app_translations.dart';
@@ -16,9 +18,7 @@ import 'theme/theme_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await GetStorage.init();
   runApp(const MyApp());
 }
@@ -30,15 +30,13 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider(create: (_) => AuthService()),
+        RepositoryProvider(create: (context) => AuthService()),
+        RepositoryProvider(create: (context) => AppService()),
       ],
       child: MultiBlocProvider(
         providers: [
-          BlocProvider<AuthBloc>(
-            create: (_) => AuthBloc(
-              authService: context.read<AuthService>(),
-            ),
-          ),
+          BlocProvider<AuthBloc>(create: (context) => AuthBloc(authService: context.read<AuthService>())),
+          BlocProvider<AppBloc>(create: (context) => AppBloc(context.read<AppService>())),
         ],
         child: GetMaterialApp(
           title: 'GRE Flashcards',
@@ -46,7 +44,8 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: ThemeService.theme,
-          locale: LocaleService.locale,             // ← use saved locale
+          locale: LocaleService.locale,
+          // ← use saved locale
           fallbackLocale: const Locale('en', 'US'),
           translations: AppTranslations(),
           initialRoute: Routes.splash,
