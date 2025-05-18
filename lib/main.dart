@@ -7,7 +7,7 @@ import 'package:gre_prep/services/app_service.dart';
 
 import 'blocs/app/app_bloc.dart';
 import 'blocs/auth/auth_bloc.dart';
-import 'firebase_options.dart';
+// import 'firebase_options.dart';
 import 'localization/app_translations.dart';
 import 'localization/locale_service.dart';
 import 'routes/app_pages.dart';
@@ -18,7 +18,9 @@ import 'theme/theme_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+      // options: DefaultFirebaseOptions.currentPlatform
+  );
   await GetStorage.init();
   runApp(const MyApp());
 }
