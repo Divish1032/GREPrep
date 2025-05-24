@@ -1,105 +1,161 @@
 // services/auth_service.dart
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class AuthService {
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // Get current user
-  User? get currentUser => _firebaseAuth.currentUser;
+  User? get currentUser => _auth.currentUser;
 
-  // Stream of authentication state changes
-  Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
+  // Stream of auth changes
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Sign in with Email and Password
-  Future<UserCredential?> signInWithEmailAndPassword(
-      String email, String password) async {
+  // Create initial user documents
+  Future<void> _createInitialUserDocuments(String userId) async {
+    // Create empty user document
+    await _firestore.collection('users').doc(userId).set({
+      'createdAt': FieldValue.serverTimestamp(),
+      'lastActive': FieldValue.serverTimestamp(),
+      'totalWords': 0,
+      'masteredWords': 0,
+    });
+
+    // Create empty word activity document
+    await _firestore.collection('user_word_activity').doc(userId).set({
+      'createdAt': FieldValue.serverTimestamp(),
+      'lastUpdated': FieldValue.serverTimestamp(),
+      'words': {},
+    });
+  }
+
+  // Sign in with email and password
+  Future<UserCredential> signInWithEmailPassword(
+    String email,
+    String password,
+  ) async {
     try {
-      return await _firebaseAuth.signInWithEmailAndPassword(
+      return await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-    } on FirebaseAuthException catch (e) {
-      // Handle specific errors (e.g., user-not-found, wrong-password)
-      print('Firebase Auth Exception (Sign In): ${e.message}');
-      throw e; // Re-throw to be caught by the BLoC
     } catch (e) {
-      print('Generic Exception (Sign In): $e');
-      throw e; // Re-throw
+      throw Exception('Failed to sign in with email and password: $e');
     }
   }
 
-  // Sign up with Email and Password
-  Future<UserCredential?> createUserWithEmailAndPassword(
-      String email, String password) async {
+  // Register with email and password
+  Future<UserCredential> registerWithEmailPassword(
+    String email,
+    String password,
+  ) async {
     try {
-      return await _firebaseAuth.createUserWithEmailAndPassword(
+      final userCredential = await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
-    } on FirebaseAuthException catch (e) {
-      // Handle specific errors (e.g., email-already-in-use, weak-password)
-      print('Firebase Auth Exception (Sign Up): ${e.message}');
-      throw e; // Re-throw
+
+      // Create initial documents for new user
+      await _createInitialUserDocuments(userCredential.user!.uid);
+
+      return userCredential;
     } catch (e) {
-      print('Generic Exception (Sign Up): $e');
-      throw e; // Re-throw
+      throw Exception('Failed to register with email and password: $e');
     }
   }
 
   // Sign in with Google
-  Future<UserCredential?> signInWithGoogle() async {
+  Future<UserCredential> signInWithGoogle() async {
     try {
-      // Trigger the Google Authentication flow.
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) throw Exception('Google sign in aborted');
 
-      if (googleUser == null) {
-        // The user canceled the sign-in
-        return null;
-      }
-
-      // Obtain the auth details from the request.
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-      // Create a new credential.
-      final AuthCredential credential = GoogleAuthProvider.credential(
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      // Once signed in, return the UserCredential.
-      return await _firebaseAuth.signInWithCredential(credential);
-    } on FirebaseAuthException catch (e) {
-      print('Firebase Auth Exception (Google Sign In): ${e.message}');
-      throw e; // Re-throw
+      final userCredential = await _auth.signInWithCredential(credential);
+
+      // Check if this is a new user
+      final userDoc =
+          await _firestore
+              .collection('users')
+              .doc(userCredential.user!.uid)
+              .get();
+      if (!userDoc.exists) {
+        // Create initial documents for new Google sign-in user
+        await _createInitialUserDocuments(userCredential.user!.uid);
+      }
+
+      return userCredential;
     } catch (e) {
-      print('Generic Exception (Google Sign In): $e');
-      throw e; // Re-throw
+      throw Exception('Failed to sign in with Google: $e');
+    }
+  }
+
+  // Sign in with Apple
+  Future<UserCredential> signInWithApple() async {
+    try {
+      final appleCredential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      // Create an OAuthCredential from the credential
+      final oauthCredential = OAuthProvider('apple.com').credential(
+        idToken: appleCredential.identityToken,
+        accessToken: appleCredential.authorizationCode,
+      );
+
+      // Sign in with the credential
+      final userCredential = await _auth.signInWithCredential(oauthCredential);
+
+      // If this is a new user, update their display name if provided
+      if (appleCredential.givenName != null &&
+          appleCredential.familyName != null) {
+        final displayName =
+            '${appleCredential.givenName} ${appleCredential.familyName}';
+        await userCredential.user?.updateDisplayName(displayName);
+      }
+
+      // Check if this is a new user
+      final userDoc =
+          await _firestore
+              .collection('users')
+              .doc(userCredential.user!.uid)
+              .get();
+      if (!userDoc.exists) {
+        // Create initial documents for new Apple sign-in user
+        await _createInitialUserDocuments(userCredential.user!.uid);
+      }
+
+      return userCredential;
+    } catch (e) {
+      throw Exception('Failed to sign in with Apple: $e');
     }
   }
 
   // Sign out
   Future<void> signOut() async {
-    try {
-      await _googleSignIn.signOut(); // Sign out from Google
-      await _firebaseAuth.signOut(); // Sign out from Firebase
-    } catch (e) {
-      print('Exception (Sign Out): $e');
-      throw e; // Re-throw
-    }
+    await _googleSignIn.signOut();
+    await _auth.signOut();
   }
 
-  // Optional: Send password reset email
-  Future<void> sendPasswordResetEmail(String email) async {
+  // Reset password
+  Future<void> resetPassword(String email) async {
     try {
-      await _firebaseAuth.sendPasswordResetEmail(email: email);
-    } on FirebaseAuthException catch (e) {
-      print('Firebase Auth Exception (Password Reset): ${e.message}');
-      throw e;
+      await _auth.sendPasswordResetEmail(email: email);
     } catch (e) {
-      print('Generic Exception (Password Reset): $e');
-      throw e;
+      throw Exception('Failed to send password reset email: $e');
     }
   }
 }

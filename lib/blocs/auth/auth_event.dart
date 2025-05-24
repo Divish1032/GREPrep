@@ -34,6 +34,8 @@ class AuthSignUpWithEmailPasswordRequested extends AuthEvent {
 
 class AuthSignInWithGoogleRequested extends AuthEvent {}
 
+class AuthSignInWithAppleRequested extends AuthEvent {}
+
 class AuthSignOutRequested extends AuthEvent {}
 
 // Internal event to notify BLoC about auth state changes from the service
