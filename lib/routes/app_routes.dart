@@ -5,4 +5,5 @@ abstract class Routes {
   static const forgotPassword = '/forgot-password';
   static const home = '/home';
   static const flashcardsDeck = '/flashcards-deck';
+  static const profileCompletion = '/profile-completion';
 }

@@ -1,6 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // Import User
+import 'package:get/get.dart';
+import 'package:gre_prep/routes/app_routes.dart';
 import 'package:gre_prep/services/auth_service.dart';
 
 part 'auth_event.dart';
@@ -11,15 +13,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   User? _user; // Keep track of the user
 
   AuthBloc({required AuthService authService})
-      : _authService = authService,
-        super(AuthInitial()) { // Initial state can be AuthInitial or Unauthenticated
+    : _authService = authService,
+      super(AuthInitial()) {
+    // Initial state can be AuthInitial or Unauthenticated
     on<AuthInitializeRequested>(_onInitializeRequested);
-    on<AuthSignInWithEmailPasswordRequested>(_onSignInWithEmailPasswordRequested);
-    on<AuthSignUpWithEmailPasswordRequested>(_onSignUpWithEmailPasswordRequested);
+    on<AuthSignInWithEmailPasswordRequested>(
+      _onSignInWithEmailPasswordRequested,
+    );
+    on<AuthSignUpWithEmailPasswordRequested>(
+      _onSignUpWithEmailPasswordRequested,
+    );
     on<AuthSignInWithGoogleRequested>(_onSignInWithGoogleRequested);
     on<AuthSignInWithAppleRequested>(_onSignInWithAppleRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
-    on<_AuthUserChanged>(_onAuthUserChanged); // Internal event for auth state changes
+    on<_AuthUserChanged>(
+      _onAuthUserChanged,
+    ); // Internal event for auth state changes
 
     // Listen to auth state changes from the service
     _authService.authStateChanges.listen((user) {
@@ -28,33 +37,50 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   void _onInitializeRequested(
-      AuthInitializeRequested event, Emitter<AuthState> emit) async {
+    AuthInitializeRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     _user = _authService.currentUser;
     if (_user != null) {
-      emit(Authenticated(user: _user!));
+      final isProfileComplete = await _authService.isProfileComplete(
+        _user!.uid,
+      );
+      if (isProfileComplete) {
+        emit(Authenticated(user: _user!));
+      } else {
+        emit(Authenticated(user: _user!, profileIncomplete: true));
+      }
     } else {
       emit(Unauthenticated());
     }
   }
 
-  void _onAuthUserChanged(_AuthUserChanged event, Emitter<AuthState> emit) {
+  void _onAuthUserChanged(
+    _AuthUserChanged event,
+    Emitter<AuthState> emit,
+  ) async {
     _user = event.user;
     if (_user != null) {
-      emit(Authenticated(user: _user!));
+      final isProfileComplete = await _authService.isProfileComplete(
+        _user!.uid,
+      );
+      if (isProfileComplete) {
+        emit(Authenticated(user: _user!));
+      } else {
+        emit(Authenticated(user: _user!, profileIncomplete: true));
+      }
     } else {
       emit(Unauthenticated());
     }
   }
 
   void _onSignInWithEmailPasswordRequested(
-      AuthSignInWithEmailPasswordRequested event,
-      Emitter<AuthState> emit) async {
+    AuthSignInWithEmailPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(AuthLoading());
     try {
-      await _authService.signInWithEmailPassword(
-        event.email,
-        event.password,
-      );
+      await _authService.signInWithEmailPassword(event.email, event.password);
       // The _onAuthUserChanged listener will handle emitting Authenticated
     } on FirebaseAuthException catch (e) {
       emit(AuthFailure(message: e.message ?? "An unknown error occurred"));
@@ -64,14 +90,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   void _onSignUpWithEmailPasswordRequested(
-      AuthSignUpWithEmailPasswordRequested event,
-      Emitter<AuthState> emit) async {
+    AuthSignUpWithEmailPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(AuthLoading());
     try {
-      await _authService.registerWithEmailPassword(
-        event.email,
-        event.password,
-      );
+      await _authService.registerWithEmailPassword(event.email, event.password);
       // The _onAuthUserChanged listener will handle emitting Authenticated
     } on FirebaseAuthException catch (e) {
       emit(AuthFailure(message: e.message ?? "An unknown error occurred"));
@@ -81,7 +105,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   void _onSignInWithGoogleRequested(
-      AuthSignInWithGoogleRequested event, Emitter<AuthState> emit) async {
+    AuthSignInWithGoogleRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(AuthLoading());
     try {
       await _authService.signInWithGoogle();
@@ -94,7 +120,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   void _onSignInWithAppleRequested(
-      AuthSignInWithAppleRequested event, Emitter<AuthState> emit) async {
+    AuthSignInWithAppleRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(AuthLoading());
     try {
       await _authService.signInWithApple();
@@ -107,13 +135,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   void _onSignOutRequested(
-      AuthSignOutRequested event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
+    AuthSignOutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     try {
       await _authService.signOut();
-      // The _onAuthUserChanged listener will handle emitting Unauthenticated
+      emit(Unauthenticated());
     } catch (e) {
-      emit(AuthFailure(message: "Sign out failed. Please try again."));
+      emit(AuthFailure(message: "Failed to sign out"));
     }
   }
 }

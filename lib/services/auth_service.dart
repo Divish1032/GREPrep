@@ -23,6 +23,7 @@ class AuthService {
       'lastActive': FieldValue.serverTimestamp(),
       'totalWords': 0,
       'masteredWords': 0,
+      'profile': false, // Initialize profile as false
     });
 
     // Create empty word activity document
@@ -33,16 +34,38 @@ class AuthService {
     });
   }
 
+  // Check if user profile is complete
+  Future<bool> isProfileComplete(String userId) async {
+    try {
+      final doc = await _firestore.collection('users').doc(userId).get();
+      return doc.exists && (doc.data()?['profile'] ?? false);
+    } catch (e) {
+      return false;
+    }
+  }
+
   // Sign in with email and password
   Future<UserCredential> signInWithEmailPassword(
     String email,
     String password,
   ) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      final userCredential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
+
+      // Check if profile is complete
+      final isComplete = await isProfileComplete(userCredential.user!.uid);
+      if (!isComplete) {
+        // Set profile to false if not complete
+        await _firestore
+            .collection('users')
+            .doc(userCredential.user!.uid)
+            .update({'profile': false});
+      }
+
+      return userCredential;
     } catch (e) {
       throw Exception('Failed to sign in with email and password: $e');
     }
@@ -92,6 +115,16 @@ class AuthService {
       if (!userDoc.exists) {
         // Create initial documents for new Google sign-in user
         await _createInitialUserDocuments(userCredential.user!.uid);
+      } else {
+        // Check if profile is complete
+        final isComplete = await isProfileComplete(userCredential.user!.uid);
+        if (!isComplete) {
+          // Set profile to false if not complete
+          await _firestore
+              .collection('users')
+              .doc(userCredential.user!.uid)
+              .update({'profile': false});
+        }
       }
 
       return userCredential;
@@ -136,6 +169,16 @@ class AuthService {
       if (!userDoc.exists) {
         // Create initial documents for new Apple sign-in user
         await _createInitialUserDocuments(userCredential.user!.uid);
+      } else {
+        // Check if profile is complete
+        final isComplete = await isProfileComplete(userCredential.user!.uid);
+        if (!isComplete) {
+          // Set profile to false if not complete
+          await _firestore
+              .collection('users')
+              .doc(userCredential.user!.uid)
+              .update({'profile': false});
+        }
       }
 
       return userCredential;

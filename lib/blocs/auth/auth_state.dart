@@ -13,11 +13,12 @@ class AuthLoading extends AuthState {}
 
 class Authenticated extends AuthState {
   final User user; // firebase_auth User
+  final bool profileIncomplete;
 
-  const Authenticated({required this.user});
+  const Authenticated({required this.user, this.profileIncomplete = false});
 
   @override
-  List<Object> get props => [user];
+  List<Object> get props => [user, profileIncomplete];
 }
 
 class Unauthenticated extends AuthState {}

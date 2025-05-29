@@ -4,6 +4,7 @@ import 'package:gre_prep/blocs/app/app_bloc.dart';
 import 'package:gre_prep/screens/auth/login_screen.dart';
 import 'package:gre_prep/screens/auth/register_screen.dart';
 import 'package:gre_prep/screens/auth/forgot_password_screen.dart';
+import 'package:gre_prep/screens/auth/profile_completion_screen.dart';
 import 'package:gre_prep/screens/splash/splash_view.dart';
 import 'package:gre_prep/services/app_service.dart';
 
@@ -17,7 +18,14 @@ class AppPages {
     GetPage(name: Routes.splash, page: () => const SplashScreen()),
     GetPage(name: Routes.login, page: () => const LoginScreen()),
     GetPage(name: Routes.signup, page: () => const RegisterScreen()),
-    GetPage(name: Routes.forgotPassword, page: () => const ForgotPasswordScreen()),
+    GetPage(
+      name: Routes.forgotPassword,
+      page: () => const ForgotPasswordScreen(),
+    ),
+    GetPage(
+      name: Routes.profileCompletion,
+      page: () => const ProfileCompletionScreen(),
+    ),
     GetPage(name: Routes.home, page: () => const HomeView()),
     GetPage(
       name: Routes.flashcardsDeck,
@@ -26,7 +34,8 @@ class AppPages {
         return BlocProvider(
           create:
               (context) =>
-                  DeckBloc(context.read<AppBloc>(), context.read<AppService>())..add(InitializeDeckRequested(deckId)),
+                  DeckBloc(context.read<AppBloc>(), context.read<AppService>())
+                    ..add(InitializeDeckRequested(deckId)),
           child: FlashcardsDeckView(),
         );
       },

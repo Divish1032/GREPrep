@@ -27,8 +27,13 @@ class _SplashScreenState extends State<SplashScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Authenticated) {
-          // User is authenticated, navigate to home
-          Get.offAllNamed(Routes.home);
+          if (state.profileIncomplete) {
+            // User is authenticated but profile is incomplete
+            Get.offAllNamed(Routes.profileCompletion);
+          } else {
+            // User is authenticated and profile is complete
+            Get.offAllNamed(Routes.home);
+          }
         } else if (state is Unauthenticated) {
           // User is not authenticated, navigate to login
           Get.offAllNamed(Routes.login);

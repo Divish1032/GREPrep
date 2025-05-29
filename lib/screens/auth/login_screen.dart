@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../services/auth_service.dart';
 import '../../routes/app_routes.dart';
+import '../../constants/string.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -19,6 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -30,6 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _signInWithEmailPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
+    setState(() => _isLoading = true);
     context.read<AuthBloc>().add(
       AuthSignInWithEmailPasswordRequested(
         email: _emailController.text.trim(),
@@ -51,7 +54,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Authenticated) {
-          Get.offAllNamed(Routes.home);
+          if (state.profileIncomplete) {
+            Get.offAllNamed(Routes.profileCompletion);
+          } else {
+            Get.offAllNamed(Routes.home);
+          }
         } else if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
@@ -77,11 +84,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Title
                   const Text(
-                    'Login to your Account',
+                    AppStrings.loginTitle,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A237E), // Dark blue color
+                      color: Color(0xFF1A237E),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -97,8 +104,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           decoration: InputDecoration(
-                            labelText: 'Email',
-                            hintText: 'Enter your email',
+                            labelText: AppStrings.email,
+                            hintText: AppStrings.enterEmail,
                             prefixIcon: const Icon(Icons.email_outlined),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -109,10 +116,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter your email';
+                              return AppStrings.pleaseEnterEmail;
                             }
                             if (!value.contains('@')) {
-                              return 'Please enter a valid email';
+                              return AppStrings.pleaseEnterValidEmail;
                             }
                             return null;
                           },
@@ -124,8 +131,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _passwordController,
                           obscureText: !_isPasswordVisible,
                           decoration: InputDecoration(
-                            labelText: 'Password',
-                            hintText: 'Enter your password',
+                            labelText: AppStrings.password,
+                            hintText: AppStrings.enterPassword,
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -148,10 +155,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter your password';
+                              return AppStrings.pleaseEnterPassword;
                             }
                             if (value.length < 6) {
-                              return 'Password must be at least 6 characters';
+                              return AppStrings.passwordMinLength;
                             }
                             return null;
                           },
@@ -160,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         // Sign In Button
                         ElevatedButton(
-                          onPressed: _signInWithEmailPassword,
+                          onPressed: _isLoading ? null : _signInWithEmailPassword,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF1A237E),
                             foregroundColor: Colors.white,
@@ -173,13 +180,24 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             minimumSize: const Size(double.infinity, 50),
                           ),
-                          child: const Text(
-                            'Sign in',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          child: _isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : const Text(
+                                  AppStrings.signIn,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
                       ],
                     ),
@@ -233,13 +251,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text(
-                        "Don't have an account? ",
+                        AppStrings.dontHaveAccount,
                         style: TextStyle(color: Colors.grey),
                       ),
                       TextButton(
                         onPressed: () => Get.toNamed(Routes.signup),
                         child: const Text(
-                          'Sign up',
+                          AppStrings.signUp,
                           style: TextStyle(
                             color: Color(0xFF1A237E),
                             fontWeight: FontWeight.bold,
