@@ -66,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Get.isDarkMode ? const Color(0xFF121212) : Colors.white,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -77,18 +77,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   // Logo
                   Image.asset(
-                    'assets/images/logo.png', // Make sure to add your logo
+                    'assets/images/logo.png',
                     height: 60,
                   ),
                   const SizedBox(height: 40),
 
                   // Title
-                  const Text(
+                  Text(
                     AppStrings.loginTitle,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A237E),
+                      color: Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -103,16 +103,28 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                          ),
                           decoration: InputDecoration(
                             labelText: AppStrings.email,
                             hintText: AppStrings.enterEmail,
-                            prefixIcon: const Icon(Icons.email_outlined),
+                            prefixIcon: Icon(
+                              Icons.email_outlined,
+                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor: Colors.grey[100],
+                            fillColor: Get.isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
+                            labelStyle: TextStyle(
+                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
+                            hintStyle: TextStyle(
+                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -130,15 +142,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: !_isPasswordVisible,
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                          ),
                           decoration: InputDecoration(
                             labelText: AppStrings.password,
                             hintText: AppStrings.enterPassword,
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: Icon(
+                              Icons.lock_outline,
+                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _isPasswordVisible
                                     ? Icons.visibility_off
                                     : Icons.visibility,
+                                color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
                               ),
                               onPressed: () {
                                 setState(() {
@@ -151,7 +170,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor: Colors.grey[100],
+                            fillColor: Get.isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
+                            labelStyle: TextStyle(
+                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
+                            hintStyle: TextStyle(
+                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                            ),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -205,20 +230,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
 
                   // Or sign in with text
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(child: Divider()),
+                      Expanded(
+                        child: Divider(
+                          color: Get.isDarkMode ? Colors.grey[800] : Colors.grey[300],
+                        ),
+                      ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'Or sign in with',
+                          AppStrings.orSignInWith,
                           style: TextStyle(
-                            color: Colors.grey,
+                            color: Get.isDarkMode ? Colors.grey[400] : Colors.grey,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                      Expanded(child: Divider()),
+                      Expanded(
+                        child: Divider(
+                          color: Get.isDarkMode ? Colors.grey[800] : Colors.grey[300],
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -238,7 +271,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Apple
                         _SocialLoginButton(
                           icon: FontAwesomeIcons.apple,
-                          color: Colors.black,
+                          color: Get.isDarkMode ? Colors.white : Colors.black,
                           onPressed: _signInWithApple,
                         ),
                       ],
@@ -250,9 +283,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         AppStrings.dontHaveAccount,
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(
+                          color: Get.isDarkMode ? Colors.grey[400] : Colors.grey,
+                        ),
                       ),
                       TextButton(
                         onPressed: () => Get.toNamed(Routes.signup),
@@ -297,7 +332,9 @@ class _SocialLoginButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey[300]!),
+            border: Border.all(
+              color: Get.isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           child: FaIcon(icon, color: color, size: 24),

@@ -34,6 +34,7 @@ class AppStrings {
   static const logout = 'Logout';
   static const sendResetLink = 'Send Reset Link';
   static const backToLogin = 'Back to Login';
+  static const submit = 'Submit';
 
   // Validation Messages
   static const pleaseEnterEmail = 'Please enter your email';
@@ -67,4 +68,9 @@ class AppStrings {
       'Password reset email sent. Please check your inbox.';
   static const unknownError = 'An unknown error occurred';
   static const unexpectedError = 'An unexpected error occurred';
+
+  // Forgot Password
+  static const String forgotPassword = 'Forgot Password?';
+  static const String forgotPasswordDescription =
+      'Enter your email address and we\'ll send you a link to reset your password.';
 }
