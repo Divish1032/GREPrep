@@ -81,42 +81,25 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        Get.offAllNamed(Routes.login);
+        Get.offAllNamed('/login');
         return;
       }
 
-      // Check if username is already taken
-      final usernameQuery =
-          await FirebaseFirestore.instance
-              .collection('users')
-              .where('username', isEqualTo: _usernameController.text.trim())
-              .get();
+      // Create user document
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'username': _usernameController.text.trim(),
+        'email': user.email,
+        'country': _selectedCountry,
+        'nativeLanguage': _selectedNativeLanguage,
+        'isProfileCompleted': true,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
-      if (usernameQuery.docs.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Username is already taken')),
-        );
-        setState(() => _isLoading = false);
-        return;
-      }
-
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
-        {
-          'username': _usernameController.text.trim(),
-          'email': user.email,
-          'country': _selectedCountry,
-          // 'dobYear': _selectedBirthYear,
-          // 'gender': _selectedGender,
-          'nativeLanguage': _selectedNativeLanguage,
-          'profile': true,
-        },
-      );
-
-      Get.offAllNamed(Routes.home);
+      Get.offAllNamed('/home');
     } catch (e) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error updating profile: $e')));
+      ).showSnackBar(SnackBar(content: Text('Error completing profile: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
