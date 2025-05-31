@@ -17,17 +17,18 @@ class ProfileCompletionScreen extends StatefulWidget {
 
 class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
   String? _selectedCountry;
-  int? _selectedBirthYear;
-  String? _selectedGender;
+  // int? _selectedBirthYear;
+  // String? _selectedGender;
   String? _selectedNativeLanguage;
   bool _isLoading = false;
 
-  final List<String> _genders = [
-    AppStrings.male,
-    AppStrings.female,
-    AppStrings.preferNotToSay,
-  ];
+  // final List<String> _genders = [
+  //   AppStrings.male,
+  //   AppStrings.female,
+  //   AppStrings.preferNotToSay,
+  // ];
   final List<String> _languages = [
     'English',
     'Spanish',
@@ -66,6 +67,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     'Other',
   ];
 
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
+  }
+
   Future<void> _submitProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -78,16 +85,32 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         return;
       }
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .update({
-            'country': _selectedCountry,
-            'dobYear': _selectedBirthYear,
-            'gender': _selectedGender,
-            'nativeLanguage': _selectedNativeLanguage,
-            'profile': true,
-          });
+      // Check if username is already taken
+      final usernameQuery =
+          await FirebaseFirestore.instance
+              .collection('users')
+              .where('username', isEqualTo: _usernameController.text.trim())
+              .get();
+
+      if (usernameQuery.docs.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Username is already taken')),
+        );
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
+        {
+          'username': _usernameController.text.trim(),
+          'email': user.email,
+          'country': _selectedCountry,
+          // 'dobYear': _selectedBirthYear,
+          // 'gender': _selectedGender,
+          'nativeLanguage': _selectedNativeLanguage,
+          'profile': true,
+        },
+      );
 
       Get.offAllNamed(Routes.home);
     } catch (e) {
@@ -170,6 +193,59 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     key: _formKey,
                     child: Column(
                       children: [
+                        // Username Field
+                        TextFormField(
+                          controller: _usernameController,
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: AppStrings.username,
+                            hintText: AppStrings.enterUsername,
+                            prefixIcon: Icon(
+                              Icons.person_outline,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor:
+                                Get.isDarkMode
+                                    ? const Color(0xFF1E1E1E)
+                                    : Colors.grey[100],
+                            labelStyle: TextStyle(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                            ),
+                            hintStyle: TextStyle(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return AppStrings.pleaseEnterUsername;
+                            }
+                            if (value.length < 3) {
+                              return AppStrings.usernameMinLength;
+                            }
+                            if (value.contains(' ')) {
+                              return AppStrings.usernameNoSpaces;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
                         // Country Dropdown
                         DropdownButtonFormField<String>(
                           value: _selectedCountry,
@@ -230,124 +306,124 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         const SizedBox(height: 16),
 
                         // Birth Year Dropdown
-                        DropdownButtonFormField<int>(
-                          value: _selectedBirthYear,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.birthYear,
-                            hintText: AppStrings.selectBirthYear,
-                            prefixIcon: Icon(
-                              Icons.calendar_today_outlined,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                          ),
-                          items: List.generate(
-                            50,
-                            (index) => DropdownMenuItem<int>(
-                              value: DateTime.now().year - 50 + index,
-                              child: Text(
-                                '${DateTime.now().year - 50 + index}',
-                              ),
-                            ),
-                          ),
-                          onChanged: (int? newValue) {
-                            setState(() {
-                              _selectedBirthYear = newValue;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null) {
-                              return AppStrings.pleaseSelectBirthYear;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
+                        // DropdownButtonFormField<int>(
+                        //   value: _selectedBirthYear,
+                        //   style: TextStyle(
+                        //     color: Get.isDarkMode ? Colors.white : Colors.black,
+                        //   ),
+                        //   decoration: InputDecoration(
+                        //     labelText: AppStrings.birthYear,
+                        //     hintText: AppStrings.selectBirthYear,
+                        //     prefixIcon: Icon(
+                        //       Icons.calendar_today_outlined,
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //     filled: true,
+                        //     fillColor:
+                        //         Get.isDarkMode
+                        //             ? const Color(0xFF1E1E1E)
+                        //             : Colors.grey[100],
+                        //     labelStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     hintStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //   ),
+                        //   items: List.generate(
+                        //     50,
+                        //     (index) => DropdownMenuItem<int>(
+                        //       value: DateTime.now().year - 50 + index,
+                        //       child: Text(
+                        //         '${DateTime.now().year - 50 + index}',
+                        //       ),
+                        //     ),
+                        //   ),
+                        //   onChanged: (int? newValue) {
+                        //     setState(() {
+                        //       _selectedBirthYear = newValue;
+                        //     });
+                        //   },
+                        //   validator: (value) {
+                        //     if (value == null) {
+                        //       return AppStrings.pleaseSelectBirthYear;
+                        //     }
+                        //     return null;
+                        //   },
+                        // ),
+                        // const SizedBox(height: 16),
 
                         // Gender Dropdown
-                        DropdownButtonFormField<String>(
-                          value: _selectedGender,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.gender,
-                            hintText: AppStrings.selectGender,
-                            prefixIcon: Icon(
-                              Icons.person_outline,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                          ),
-                          items:
-                              _genders.map((String gender) {
-                                return DropdownMenuItem<String>(
-                                  value: gender,
-                                  child: Text(gender),
-                                );
-                              }).toList(),
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              _selectedGender = newValue;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectGender;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
+                        // DropdownButtonFormField<String>(
+                        //   value: _selectedGender,
+                        //   style: TextStyle(
+                        //     color: Get.isDarkMode ? Colors.white : Colors.black,
+                        //   ),
+                        //   decoration: InputDecoration(
+                        //     labelText: AppStrings.gender,
+                        //     hintText: AppStrings.selectGender,
+                        //     prefixIcon: Icon(
+                        //       Icons.person_outline,
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //     filled: true,
+                        //     fillColor:
+                        //         Get.isDarkMode
+                        //             ? const Color(0xFF1E1E1E)
+                        //             : Colors.grey[100],
+                        //     labelStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     hintStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //   ),
+                        //   items:
+                        //       _genders.map((String gender) {
+                        //         return DropdownMenuItem<String>(
+                        //           value: gender,
+                        //           child: Text(gender),
+                        //         );
+                        //       }).toList(),
+                        //   onChanged: (String? newValue) {
+                        //     setState(() {
+                        //       _selectedGender = newValue;
+                        //     });
+                        //   },
+                        //   validator: (value) {
+                        //     if (value == null || value.isEmpty) {
+                        //       return AppStrings.pleaseSelectGender;
+                        //     }
+                        //     return null;
+                        //   },
+                        // ),
+                        // const SizedBox(height: 16),
 
                         // Native Language Dropdown
                         DropdownButtonFormField<String>(
