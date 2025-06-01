@@ -23,7 +23,7 @@ class AuthService {
       'lastActive': FieldValue.serverTimestamp(),
       'totalWords': 0,
       'masteredWords': 0,
-      'profile': false, // Initialize profile as false
+      'isProfileCompleted': false, // Initialize profile as false
     });
 
     // Create empty word activity document
@@ -38,7 +38,7 @@ class AuthService {
   Future<bool> isProfileComplete(String userId) async {
     try {
       final doc = await _firestore.collection('users').doc(userId).get();
-      return doc.exists && (doc.data()?['profile'] ?? false);
+      return doc.exists && (doc.data()?['isProfileCompleted'] ?? false);
     } catch (e) {
       return false;
     }
@@ -62,12 +62,27 @@ class AuthService {
         await _firestore
             .collection('users')
             .doc(userCredential.user!.uid)
-            .update({'profile': false});
+            .update({'isProfileCompleted': false});
       }
 
       return userCredential;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'user-not-found':
+          throw Exception('No user found with this email address.');
+        case 'wrong-password':
+          throw Exception('Incorrect password. Please try again.');
+        case 'invalid-email':
+          throw Exception('The email address is not valid.');
+        case 'user-disabled':
+          throw Exception('This account has been disabled.');
+        case 'too-many-requests':
+          throw Exception('Too many failed attempts. Please try again later.');
+        default:
+          throw Exception('Failed to sign in: ${e.message}');
+      }
     } catch (e) {
-      throw Exception('Failed to sign in with email and password: $e');
+      throw Exception('An unexpected error occurred. Please try again.');
     }
   }
 
@@ -86,8 +101,23 @@ class AuthService {
       await _createInitialUserDocuments(userCredential.user!.uid);
 
       return userCredential;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'email-already-in-use':
+          throw Exception('An account already exists with this email address.');
+        case 'invalid-email':
+          throw Exception('The email address is not valid.');
+        case 'operation-not-allowed':
+          throw Exception('Email/password accounts are not enabled.');
+        case 'weak-password':
+          throw Exception(
+            'The password is too weak. Please use a stronger password.',
+          );
+        default:
+          throw Exception('Failed to create account: ${e.message}');
+      }
     } catch (e) {
-      throw Exception('Failed to register with email and password: $e');
+      throw Exception('An unexpected error occurred. Please try again.');
     }
   }
 
@@ -123,11 +153,28 @@ class AuthService {
           await _firestore
               .collection('users')
               .doc(userCredential.user!.uid)
-              .update({'profile': false});
+              .update({'isProfileCompleted': false});
         }
       }
 
       return userCredential;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'account-exists-with-different-credential':
+          throw Exception(
+            'An account already exists with the same email address but different sign-in credentials.',
+          );
+        case 'invalid-credential':
+          throw Exception('The credential is invalid or has expired.');
+        case 'operation-not-allowed':
+          throw Exception('Google sign-in is not enabled.');
+        case 'user-disabled':
+          throw Exception('This account has been disabled.');
+        case 'user-not-found':
+          throw Exception('No user found with this email address.');
+        default:
+          throw Exception('Failed to sign in with Google: ${e.message}');
+      }
     } catch (e) {
       throw Exception('Failed to sign in with Google: $e');
     }
@@ -177,11 +224,28 @@ class AuthService {
           await _firestore
               .collection('users')
               .doc(userCredential.user!.uid)
-              .update({'profile': false});
+              .update({'isProfileCompleted': false});
         }
       }
 
       return userCredential;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'account-exists-with-different-credential':
+          throw Exception(
+            'An account already exists with the same email address but different sign-in credentials.',
+          );
+        case 'invalid-credential':
+          throw Exception('The credential is invalid or has expired.');
+        case 'operation-not-allowed':
+          throw Exception('Apple sign-in is not enabled.');
+        case 'user-disabled':
+          throw Exception('This account has been disabled.');
+        case 'user-not-found':
+          throw Exception('No user found with this email address.');
+        default:
+          throw Exception('Failed to sign in with Apple: ${e.message}');
+      }
     } catch (e) {
       throw Exception('Failed to sign in with Apple: $e');
     }

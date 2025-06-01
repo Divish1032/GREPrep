@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../routes/app_routes.dart';
 import '../../constants/string.dart';
+import '../../constants/colors.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -62,14 +63,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             Get.offAllNamed(Routes.home);
           }
         } else if (state is AuthFailure) {
+          setState(() => _isLoading = false);
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Scaffold(
-        backgroundColor:
-            Get.isDarkMode ? const Color(0xFF121212) : Colors.white,
+        backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -99,10 +100,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color:
-                          Get.isDarkMode
-                              ? Colors.white
-                              : const Color(0xFF1A237E),
+                      color: Get.isDarkMode ? Colors.white : AppColors.primary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -128,7 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -137,19 +135,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           validator: (value) {
@@ -179,7 +177,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -189,7 +187,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 color:
                                     Get.isDarkMode
                                         ? Colors.grey[400]
-                                        : Colors.grey[600],
+                                        : AppColors.iconColor,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -204,19 +202,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           validator: (value) {
@@ -246,7 +244,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -256,7 +254,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 color:
                                     Get.isDarkMode
                                         ? Colors.grey[400]
-                                        : Colors.grey[600],
+                                        : AppColors.iconColor,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -272,19 +270,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           validator: (value) {
@@ -303,7 +301,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ElevatedButton(
                           onPressed: _isLoading ? null : _register,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A237E),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 48,
@@ -347,7 +345,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color:
                               Get.isDarkMode
                                   ? Colors.grey[800]
-                                  : Colors.grey[300],
+                                  : AppColors.borderColor,
                         ),
                       ),
                       Padding(
@@ -356,7 +354,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           AppStrings.orSignUpWith,
                           style: TextStyle(
                             color:
-                                Get.isDarkMode ? Colors.grey[400] : Colors.grey,
+                                Get.isDarkMode
+                                    ? Colors.grey[400]
+                                    : AppColors.textColor,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -366,7 +366,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color:
                               Get.isDarkMode
                                   ? Colors.grey[800]
-                                  : Colors.grey[300],
+                                  : AppColors.borderColor,
                         ),
                       ),
                     ],
@@ -404,7 +404,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         AppStrings.alreadyHaveAccount,
                         style: TextStyle(
                           color:
-                              Get.isDarkMode ? Colors.grey[400] : Colors.grey,
+                              Get.isDarkMode
+                                  ? Colors.grey[400]
+                                  : AppColors.textColor,
                         ),
                       ),
                       TextButton(
@@ -412,7 +414,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: const Text(
                           AppStrings.signIn,
                           style: TextStyle(
-                            color: Color(0xFF1A237E),
+                            color: AppColors.primary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -451,7 +453,7 @@ class _SocialLoginButton extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             border: Border.all(
-              color: Get.isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
+              color: Get.isDarkMode ? Colors.grey[800]! : AppColors.borderColor,
             ),
             borderRadius: BorderRadius.circular(12),
           ),

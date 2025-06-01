@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../routes/app_routes.dart';
 import '../../constants/string.dart';
+import '../../constants/colors.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   const ProfileCompletionScreen({super.key});
@@ -118,26 +119,24 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor:
-            Get.isDarkMode ? const Color(0xFF121212) : Colors.white,
+        backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
-            ),
-            onPressed: () => Get.back(),
-          ),
+          // leading: IconButton(
+          //   icon: Icon(
+          //     Icons.arrow_back,
+          //     color: Get.isDarkMode ? Colors.white : AppColors.primary,
+          //   ),
+          //   onPressed: () => Get.back(),
+          // ),
           actions: [
             TextButton(
               onPressed: _logout,
               child: Text(
                 AppStrings.logout,
                 style: TextStyle(
-                  color:
-                      Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
+                  color: Get.isDarkMode ? Colors.white : AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -162,10 +161,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color:
-                          Get.isDarkMode
-                              ? Colors.white
-                              : const Color(0xFF1A237E),
+                      color: Get.isDarkMode ? Colors.white : AppColors.primary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -190,7 +186,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -199,19 +195,19 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           validator: (value) {
@@ -243,7 +239,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -252,19 +248,19 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           items:
@@ -422,7 +418,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -431,19 +427,19 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           items:
@@ -471,7 +467,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         ElevatedButton(
                           onPressed: _isLoading ? null : _submitProfile,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A237E),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 48,
