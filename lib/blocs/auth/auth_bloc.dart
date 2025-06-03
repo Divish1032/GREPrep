@@ -85,7 +85,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on FirebaseAuthException catch (e) {
       emit(AuthFailure(message: e.message ?? "An unknown error occurred"));
     } catch (e) {
-      emit(AuthFailure(message: "An unexpected error occurred"));
+      emit(AuthFailure(message: e.toString().replaceAll('Exception: ', '')));
     }
   }
 
@@ -100,37 +100,53 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on FirebaseAuthException catch (e) {
       emit(AuthFailure(message: e.message ?? "An unknown error occurred"));
     } catch (e) {
-      emit(AuthFailure(message: "An unexpected error occurred"));
+      emit(AuthFailure(message: e.toString().replaceAll('Exception: ', '')));
     }
   }
 
-  void _onSignInWithGoogleRequested(
+  Future<void> _onSignInWithGoogleRequested(
     AuthSignInWithGoogleRequested event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthLoading());
     try {
-      await _authService.signInWithGoogle();
-      // The _onAuthUserChanged listener will handle emitting Authenticated
+      emit(AuthLoading());
+      final userCredential = await _authService.signInWithGoogle();
+      final isProfileComplete = await _authService.isProfileComplete(
+        userCredential.user!.uid,
+      );
+      emit(
+        Authenticated(
+          user: userCredential.user!,
+          profileIncomplete: !isProfileComplete,
+        ),
+      );
     } on FirebaseAuthException catch (e) {
-      emit(AuthFailure(message: e.message ?? "An unknown error occurred"));
+      emit(AuthFailure(message: e.message ?? 'Failed to sign in with Google'));
     } catch (e) {
-      emit(AuthFailure(message: "An unexpected error occurred"));
+      emit(AuthFailure(message: e.toString().replaceAll('Exception: ', '')));
     }
   }
 
-  void _onSignInWithAppleRequested(
+  Future<void> _onSignInWithAppleRequested(
     AuthSignInWithAppleRequested event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthLoading());
     try {
-      await _authService.signInWithApple();
-      // The _onAuthUserChanged listener will handle emitting Authenticated
+      emit(AuthLoading());
+      final userCredential = await _authService.signInWithApple();
+      final isProfileComplete = await _authService.isProfileComplete(
+        userCredential.user!.uid,
+      );
+      emit(
+        Authenticated(
+          user: userCredential.user!,
+          profileIncomplete: !isProfileComplete,
+        ),
+      );
     } on FirebaseAuthException catch (e) {
-      emit(AuthFailure(message: e.message ?? "An unknown error occurred"));
+      emit(AuthFailure(message: e.message ?? 'Failed to sign in with Apple'));
     } catch (e) {
-      emit(AuthFailure(message: "An unexpected error occurred"));
+      emit(AuthFailure(message: e.toString().replaceAll('Exception: ', '')));
     }
   }
 

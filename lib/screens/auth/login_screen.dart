@@ -7,6 +7,7 @@ import '../../blocs/auth/auth_bloc.dart';
 import '../../services/auth_service.dart';
 import '../../routes/app_routes.dart';
 import '../../constants/string.dart';
+import '../../constants/colors.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,6 +22,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
   bool _isLoading = false;
+  bool _isSocialSignInLoading = false;
 
   @override
   void dispose() {
@@ -42,10 +44,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _signInWithGoogle() async {
+    setState(() => _isSocialSignInLoading = true);
     context.read<AuthBloc>().add(AuthSignInWithGoogleRequested());
   }
 
   Future<void> _signInWithApple() async {
+    setState(() => _isSocialSignInLoading = true);
     context.read<AuthBloc>().add(AuthSignInWithAppleRequested());
   }
 
@@ -60,252 +64,337 @@ class _LoginScreenState extends State<LoginScreen> {
             Get.offAllNamed(Routes.home);
           }
         } else if (state is AuthFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          setState(() {
+            _isLoading = false;
+            _isSocialSignInLoading = false;
+          });
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
-      child: Scaffold(
-        backgroundColor: Get.isDarkMode ? const Color(0xFF121212) : Colors.white,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Logo
-                  Image.asset(
-                    'assets/images/logo.png',
-                    height: 60,
-                  ),
-                  const SizedBox(height: 40),
+      child: Stack(
+        children: [
+          Scaffold(
+            backgroundColor:
+                Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Logo
+                      Image.asset('assets/images/logo.png', height: 60),
+                      const SizedBox(height: 40),
 
-                  // Title
-                  Text(
-                    AppStrings.loginTitle,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 40),
-
-                  // Login Form
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        // Email Field
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.email,
-                            hintText: AppStrings.enterEmail,
-                            prefixIcon: Icon(
-                              Icons.email_outlined,
-                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor: Get.isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
-                            labelStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            ),
-                            hintStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseEnterEmail;
-                            }
-                            if (!value.contains('@')) {
-                              return AppStrings.pleaseEnterValidEmail;
-                            }
-                            return null;
-                          },
+                      // Title
+                      Text(
+                        AppStrings.loginTitle,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color:
+                              Get.isDarkMode ? Colors.white : AppColors.primary,
                         ),
-                        const SizedBox(height: 16),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 40),
 
-                        // Password Field
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: !_isPasswordVisible,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.password,
-                            hintText: AppStrings.enterPassword,
-                            prefixIcon: Icon(
-                              Icons.lock_outline,
-                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            ),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _isPasswordVisible
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                                color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                      // Login Form
+                      Form(
+                        key: _formKey,
+                        child: Column(
+                          children: [
+                            // Email Field
+                            TextFormField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              style: TextStyle(
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.white
+                                        : Colors.black,
                               ),
-                              onPressed: () {
-                                setState(() {
-                                  _isPasswordVisible = !_isPasswordVisible;
-                                });
+                              decoration: InputDecoration(
+                                labelText: AppStrings.email,
+                                hintText: AppStrings.enterEmail,
+                                prefixIcon: Icon(
+                                  Icons.email_outlined,
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.iconColor,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                                filled: true,
+                                fillColor:
+                                    Get.isDarkMode
+                                        ? AppColors.bgDarkSecondary
+                                        : AppColors.primaryLightGrey,
+                                labelStyle: TextStyle(
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.textColor,
+                                ),
+                                hintStyle: TextStyle(
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.textColor,
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return AppStrings.pleaseEnterEmail;
+                                }
+                                if (!value.contains('@')) {
+                                  return AppStrings.pleaseEnterValidEmail;
+                                }
+                                return null;
                               },
                             ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor: Get.isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
-                            labelStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            ),
-                            hintStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseEnterPassword;
-                            }
-                            if (value.length < 6) {
-                              return AppStrings.passwordMinLength;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 24),
+                            const SizedBox(height: 16),
 
-                        // Sign In Button
-                        ElevatedButton(
-                          onPressed: _isLoading ? null : _signInWithEmailPassword,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A237E),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 48,
-                              vertical: 16,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            minimumSize: const Size(double.infinity, 50),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
+                            // Password Field
+                            TextFormField(
+                              controller: _passwordController,
+                              obscureText: !_isPasswordVisible,
+                              style: TextStyle(
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.white
+                                        : Colors.black,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: AppStrings.password,
+                                hintText: AppStrings.enterPassword,
+                                prefixIcon: Icon(
+                                  Icons.lock_outline,
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.iconColor,
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _isPasswordVisible
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    color:
+                                        Get.isDarkMode
+                                            ? Colors.grey[400]
+                                            : AppColors.iconColor,
                                   ),
-                                )
-                              : const Text(
-                                  AppStrings.signIn,
+                                  onPressed: () {
+                                    setState(() {
+                                      _isPasswordVisible = !_isPasswordVisible;
+                                    });
+                                  },
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                                filled: true,
+                                fillColor:
+                                    Get.isDarkMode
+                                        ? AppColors.bgDarkSecondary
+                                        : AppColors.primaryLightGrey,
+                                labelStyle: TextStyle(
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.textColor,
+                                ),
+                                hintStyle: TextStyle(
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.textColor,
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return AppStrings.pleaseEnterPassword;
+                                }
+                                if (value.length < 6) {
+                                  return AppStrings.passwordMinLength;
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 5),
+
+                            // Forgot Password Button
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed:
+                                    () => Get.toNamed(Routes.forgotPassword),
+                                child: Text(
+                                  AppStrings.forgotPassword,
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    color:
+                                        Get.isDarkMode
+                                            ? Colors.white
+                                            : AppColors.primary,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
+                              ),
+                            ),
+                            const SizedBox(height: 5),
 
-                  // Or sign in with text
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Divider(
-                          color: Get.isDarkMode ? Colors.grey[800] : Colors.grey[300],
+                            // Sign In Button
+                            ElevatedButton(
+                              onPressed:
+                                  _isLoading ? null : _signInWithEmailPassword,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 48,
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                minimumSize: const Size(double.infinity, 50),
+                              ),
+                              child:
+                                  _isLoading
+                                      ? const SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                Colors.white,
+                                              ),
+                                        ),
+                                      )
+                                      : const Text(
+                                        AppStrings.signIn,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                            ),
+                          ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          AppStrings.orSignInWith,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.grey[400] : Colors.grey,
-                            fontWeight: FontWeight.w500,
+                      const SizedBox(height: 24),
+
+                      // Or sign in with text
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Divider(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[800]
+                                      : AppColors.borderColor,
+                            ),
                           ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Divider(
-                          color: Get.isDarkMode ? Colors.grey[800] : Colors.grey[300],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Social Login Buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Google
-                      _SocialLoginButton(
-                        icon: FontAwesomeIcons.google,
-                        color: Colors.red,
-                        onPressed: _signInWithGoogle,
-                      ),
-                      if (Platform.isIOS) ...[
-                        const SizedBox(width: 24),
-                        // Apple
-                        _SocialLoginButton(
-                          icon: FontAwesomeIcons.apple,
-                          color: Get.isDarkMode ? Colors.white : Colors.black,
-                          onPressed: _signInWithApple,
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Register Link
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        AppStrings.dontHaveAccount,
-                        style: TextStyle(
-                          color: Get.isDarkMode ? Colors.grey[400] : Colors.grey,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => Get.toNamed(Routes.signup),
-                        child: const Text(
-                          AppStrings.signUp,
-                          style: TextStyle(
-                            color: Color(0xFF1A237E),
-                            fontWeight: FontWeight.bold,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              AppStrings.orSignInWith,
+                              style: TextStyle(
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.grey[400]
+                                        : AppColors.textColor,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
-                        ),
+                          Expanded(
+                            child: Divider(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[800]
+                                      : AppColors.borderColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Social Login Buttons
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Google
+                          _SocialLoginButton(
+                            icon: FontAwesomeIcons.google,
+                            color: Colors.red,
+                            onPressed: _signInWithGoogle,
+                          ),
+                          if (Platform.isIOS) ...[
+                            const SizedBox(width: 24),
+                            // Apple
+                            _SocialLoginButton(
+                              icon: FontAwesomeIcons.apple,
+                              color:
+                                  Get.isDarkMode ? Colors.white : Colors.black,
+                              onPressed: _signInWithApple,
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Register Link
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            AppStrings.dontHaveAccount,
+                            style: TextStyle(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => Get.toNamed(Routes.signup),
+                            child: const Text(
+                              AppStrings.signUp,
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+          if (_isSocialSignInLoading)
+            Container(
+              color: Colors.black.withOpacity(0.5),
+              child: const Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -333,7 +422,7 @@ class _SocialLoginButton extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             border: Border.all(
-              color: Get.isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
+              color: Get.isDarkMode ? Colors.grey[800]! : AppColors.borderColor,
             ),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -342,4 +431,4 @@ class _SocialLoginButton extends StatelessWidget {
       ),
     );
   }
-} 
+}

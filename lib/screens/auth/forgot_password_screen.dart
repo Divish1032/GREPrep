@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gre_prep/blocs/auth/auth_bloc.dart';
 import 'package:gre_prep/constants/string.dart';
+import 'package:gre_prep/constants/colors.dart';
 import '../../services/auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -33,19 +34,37 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await _authService.resetPassword(_emailController.text.trim());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Password reset email sent. Please check your inbox.',
-            ),
-          ),
+          const SnackBar(content: Text(AppStrings.passwordResetEmailSent)),
         );
         Navigator.pop(context);
       }
-    } catch (e) {
+    } on FirebaseAuthException catch (e) {
+      String errorMessage;
+      switch (e.code) {
+        case 'user-not-found':
+          errorMessage = 'No account found with this email address.';
+          break;
+        case 'invalid-email':
+          errorMessage = 'The email address is not valid.';
+          break;
+        case 'too-many-requests':
+          errorMessage = 'Too many attempts. Please try again later.';
+          break;
+        default:
+          errorMessage = e.message ?? 'An unknown error occurred.';
+      }
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
+        ).showSnackBar(SnackBar(content: Text(errorMessage)));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('An unexpected error occurred. Please try again.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -55,14 +74,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Get.isDarkMode ? const Color(0xFF121212) : Colors.white,
+      backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
+            color: Get.isDarkMode ? Colors.white : AppColors.primary,
           ),
           onPressed: () => Get.back(),
         ),
@@ -85,8 +104,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color:
-                        Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
+                    color: Get.isDarkMode ? Colors.white : AppColors.primary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -97,7 +115,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   AppStrings.forgotPasswordDescription,
                   style: TextStyle(
                     fontSize: 16,
-                    color: Get.isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                    color:
+                        Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -123,7 +142,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             color:
                                 Get.isDarkMode
                                     ? Colors.grey[400]
-                                    : Colors.grey[600],
+                                    : AppColors.iconColor,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -132,19 +151,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           filled: true,
                           fillColor:
                               Get.isDarkMode
-                                  ? const Color(0xFF1E1E1E)
-                                  : Colors.grey[100],
+                                  ? AppColors.bgDarkSecondary
+                                  : AppColors.primaryLightGrey,
                           labelStyle: TextStyle(
                             color:
                                 Get.isDarkMode
                                     ? Colors.grey[400]
-                                    : Colors.grey[600],
+                                    : AppColors.textColor,
                           ),
                           hintStyle: TextStyle(
                             color:
                                 Get.isDarkMode
                                     ? Colors.grey[400]
-                                    : Colors.grey[600],
+                                    : AppColors.textColor,
                           ),
                         ),
                         validator: (value) {
@@ -163,7 +182,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ElevatedButton(
                         onPressed: _isLoading ? null : _resetPassword,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1A237E),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 48,
@@ -190,7 +209,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   AppStrings.sendResetLink,
                                   style: TextStyle(
                                     fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.bold
                                   ),
                                 ),
                       ),
@@ -205,7 +224,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             color:
                                 Get.isDarkMode
                                     ? Colors.white
-                                    : const Color(0xFF1A237E),
+                                    : AppColors.primary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

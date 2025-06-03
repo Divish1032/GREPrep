@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'package:gre_prep/blocs/auth/auth_bloc.dart';
 import 'package:gre_prep/constants/colors.dart';
 import 'package:gre_prep/routes/app_routes.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../localization/app_translations.dart';
 import '../../../localization/locale_service.dart';
@@ -44,8 +46,8 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   void _editProfile() {
-    // Get.toNamed(Routes.settings);
-    Get.snackbar('Profile Edit', 'Navigated to settings screen!'); // Example feedback
+    Get.back();
+    Get.toNamed(Routes.editProfile);
   }
 
   void _openTermsAndConditions() {
@@ -84,15 +86,17 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   void _deleteAccount() {
-    Get.snackbar('Action', 'Attempting to delete account (show confirmation first)!');
+    Get.snackbar(
+      'Action',
+      'Attempting to delete account (show confirmation first)!',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    String userName = 'User Name'; // TODO: Fetch actual user name
-    String userEmail = 'user.email@example.com';
-
+    final user = FirebaseAuth.instance.currentUser;
     Size size = MediaQuery.of(context).size;
+
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Unauthenticated) {
@@ -112,39 +116,73 @@ class _AppDrawerState extends State<AppDrawer> {
           padding: EdgeInsets.zero,
           children: <Widget>[
             Container(
-              padding: EdgeInsets.only(left: 20, bottom: 20, right: 12, top: size.height * 0.12),
-              margin: EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: Get.isDarkMode ? AppColors.bgDarkSecondary : Theme.of(context).primaryColor,
+              padding: EdgeInsets.only(
+                left: 20,
+                bottom: 20,
+                right: 12,
+                top: size.height * 0.12,
               ),
-              child: Stack(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      Text(userName, style: context.textTheme.headlineMedium?.copyWith(color: AppColors.primaryWhite)),
-                      const SizedBox(height: 4),
-                      Text(userEmail, style: context.textTheme.bodyLarge?.copyWith(color: AppColors.primaryWhite)),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color:
+                    Get.isDarkMode
+                        ? AppColors.bgDarkSecondary
+                        : Theme.of(context).primaryColor,
+              ),
+              child: StreamBuilder<DocumentSnapshot>(
+                stream:
+                    FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(user?.uid)
+                        .snapshots(),
+                builder: (context, snapshot) {
+                  final userData =
+                      snapshot.data?.data() as Map<String, dynamic>?;
+                  final username = userData?['username'] ?? 'User';
+                  final email = user?.email ?? '';
+
+                  return Stack(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: <Widget>[
+                          Text(
+                            username,
+                            style: context.textTheme.headlineMedium?.copyWith(
+                              color: AppColors.primaryWhite,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            email,
+                            style: context.textTheme.bodyLarge?.copyWith(
+                              color: AppColors.primaryWhite,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Positioned(
+                        top: 8,
+                        right: 0,
+                        child: IconButton(
+                          icon: Icon(
+                            FontAwesomeIcons.userPen,
+                            color: AppColors.primaryWhite,
+                          ),
+                          onPressed: _editProfile,
+                          tooltip: 'Edit Profile',
+                        ),
+                      ),
                     ],
-                  ),
-                  Positioned(
-                    top: 8,
-                    right: 0,
-                    child: IconButton(
-                      icon: Icon(FontAwesomeIcons.userPen, color: AppColors.primaryWhite),
-                      onPressed: () {
-                        _editProfile();
-                        Get.back();
-                      },
-                      tooltip: 'Edit Profile',
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
             ListTile(
-              leading: Icon(Get.isDarkMode ? FontAwesomeIcons.moon : FontAwesomeIcons.sun),
+              leading: Icon(
+                Get.isDarkMode ? FontAwesomeIcons.moon : FontAwesomeIcons.sun,
+              ),
               title: const Text('Enable dark mode'),
               trailing: Transform.scale(
                 scale: 0.8,
@@ -226,8 +264,14 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
             ListTile(
-              leading: Icon(FontAwesomeIcons.trashCan, color: AppColors.primaryError),
-              title: Text('Delete Account', style: TextStyle(color: AppColors.primaryError)),
+              leading: Icon(
+                FontAwesomeIcons.trashCan,
+                color: AppColors.primaryError,
+              ),
+              title: Text(
+                'Delete Account',
+                style: TextStyle(color: AppColors.primaryError),
+              ),
               onTap: () {
                 _deleteAccount();
                 Get.back();

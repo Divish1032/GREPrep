@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../routes/app_routes.dart';
 import '../../constants/string.dart';
+import '../../constants/colors.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   const ProfileCompletionScreen({super.key});
@@ -17,17 +18,18 @@ class ProfileCompletionScreen extends StatefulWidget {
 
 class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
   String? _selectedCountry;
-  int? _selectedBirthYear;
-  String? _selectedGender;
+  // int? _selectedBirthYear;
+  // String? _selectedGender;
   String? _selectedNativeLanguage;
   bool _isLoading = false;
 
-  final List<String> _genders = [
-    AppStrings.male,
-    AppStrings.female,
-    AppStrings.preferNotToSay,
-  ];
+  // final List<String> _genders = [
+  //   AppStrings.male,
+  //   AppStrings.female,
+  //   AppStrings.preferNotToSay,
+  // ];
   final List<String> _languages = [
     'English',
     'Spanish',
@@ -66,6 +68,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     'Other',
   ];
 
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
+  }
+
   Future<void> _submitProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -74,26 +82,25 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        Get.offAllNamed(Routes.login);
+        Get.offAllNamed('/login');
         return;
       }
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .update({
-            'country': _selectedCountry,
-            'dobYear': _selectedBirthYear,
-            'gender': _selectedGender,
-            'nativeLanguage': _selectedNativeLanguage,
-            'profile': true,
-          });
+      // Create user document
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'username': _usernameController.text.trim(),
+        'email': user.email,
+        'country': _selectedCountry,
+        'nativeLanguage': _selectedNativeLanguage,
+        'isProfileCompleted': true,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
-      Get.offAllNamed(Routes.home);
+      Get.offAllNamed('/home');
     } catch (e) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error updating profile: $e')));
+      ).showSnackBar(SnackBar(content: Text('Error completing profile: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -112,26 +119,24 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor:
-            Get.isDarkMode ? const Color(0xFF121212) : Colors.white,
+        backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
-            ),
-            onPressed: () => Get.back(),
-          ),
+          // leading: IconButton(
+          //   icon: Icon(
+          //     Icons.arrow_back,
+          //     color: Get.isDarkMode ? Colors.white : AppColors.primary,
+          //   ),
+          //   onPressed: () => Get.back(),
+          // ),
           actions: [
             TextButton(
               onPressed: _logout,
               child: Text(
                 AppStrings.logout,
                 style: TextStyle(
-                  color:
-                      Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
+                  color: Get.isDarkMode ? Colors.white : AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -156,10 +161,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color:
-                          Get.isDarkMode
-                              ? Colors.white
-                              : const Color(0xFF1A237E),
+                      color: Get.isDarkMode ? Colors.white : AppColors.primary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -170,6 +172,59 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     key: _formKey,
                     child: Column(
                       children: [
+                        // Username Field
+                        TextFormField(
+                          controller: _usernameController,
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: AppStrings.username,
+                            hintText: AppStrings.enterUsername,
+                            prefixIcon: Icon(
+                              Icons.person_outline,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.iconColor,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor:
+                                Get.isDarkMode
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
+                            labelStyle: TextStyle(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
+                            ),
+                            hintStyle: TextStyle(
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return AppStrings.pleaseEnterUsername;
+                            }
+                            if (value.length < 3) {
+                              return AppStrings.usernameMinLength;
+                            }
+                            if (value.contains(' ')) {
+                              return AppStrings.usernameNoSpaces;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
                         // Country Dropdown
                         DropdownButtonFormField<String>(
                           value: _selectedCountry,
@@ -184,7 +239,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -193,19 +248,19 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           items:
@@ -230,124 +285,124 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         const SizedBox(height: 16),
 
                         // Birth Year Dropdown
-                        DropdownButtonFormField<int>(
-                          value: _selectedBirthYear,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.birthYear,
-                            hintText: AppStrings.selectBirthYear,
-                            prefixIcon: Icon(
-                              Icons.calendar_today_outlined,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                          ),
-                          items: List.generate(
-                            50,
-                            (index) => DropdownMenuItem<int>(
-                              value: DateTime.now().year - 50 + index,
-                              child: Text(
-                                '${DateTime.now().year - 50 + index}',
-                              ),
-                            ),
-                          ),
-                          onChanged: (int? newValue) {
-                            setState(() {
-                              _selectedBirthYear = newValue;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null) {
-                              return AppStrings.pleaseSelectBirthYear;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
+                        // DropdownButtonFormField<int>(
+                        //   value: _selectedBirthYear,
+                        //   style: TextStyle(
+                        //     color: Get.isDarkMode ? Colors.white : Colors.black,
+                        //   ),
+                        //   decoration: InputDecoration(
+                        //     labelText: AppStrings.birthYear,
+                        //     hintText: AppStrings.selectBirthYear,
+                        //     prefixIcon: Icon(
+                        //       Icons.calendar_today_outlined,
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //     filled: true,
+                        //     fillColor:
+                        //         Get.isDarkMode
+                        //             ? const Color(0xFF1E1E1E)
+                        //             : Colors.grey[100],
+                        //     labelStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     hintStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //   ),
+                        //   items: List.generate(
+                        //     50,
+                        //     (index) => DropdownMenuItem<int>(
+                        //       value: DateTime.now().year - 50 + index,
+                        //       child: Text(
+                        //         '${DateTime.now().year - 50 + index}',
+                        //       ),
+                        //     ),
+                        //   ),
+                        //   onChanged: (int? newValue) {
+                        //     setState(() {
+                        //       _selectedBirthYear = newValue;
+                        //     });
+                        //   },
+                        //   validator: (value) {
+                        //     if (value == null) {
+                        //       return AppStrings.pleaseSelectBirthYear;
+                        //     }
+                        //     return null;
+                        //   },
+                        // ),
+                        // const SizedBox(height: 16),
 
                         // Gender Dropdown
-                        DropdownButtonFormField<String>(
-                          value: _selectedGender,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.gender,
-                            hintText: AppStrings.selectGender,
-                            prefixIcon: Icon(
-                              Icons.person_outline,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                            hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                            ),
-                          ),
-                          items:
-                              _genders.map((String gender) {
-                                return DropdownMenuItem<String>(
-                                  value: gender,
-                                  child: Text(gender),
-                                );
-                              }).toList(),
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              _selectedGender = newValue;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectGender;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
+                        // DropdownButtonFormField<String>(
+                        //   value: _selectedGender,
+                        //   style: TextStyle(
+                        //     color: Get.isDarkMode ? Colors.white : Colors.black,
+                        //   ),
+                        //   decoration: InputDecoration(
+                        //     labelText: AppStrings.gender,
+                        //     hintText: AppStrings.selectGender,
+                        //     prefixIcon: Icon(
+                        //       Icons.person_outline,
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //     filled: true,
+                        //     fillColor:
+                        //         Get.isDarkMode
+                        //             ? const Color(0xFF1E1E1E)
+                        //             : Colors.grey[100],
+                        //     labelStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //     hintStyle: TextStyle(
+                        //       color:
+                        //           Get.isDarkMode
+                        //               ? Colors.grey[400]
+                        //               : Colors.grey[600],
+                        //     ),
+                        //   ),
+                        //   items:
+                        //       _genders.map((String gender) {
+                        //         return DropdownMenuItem<String>(
+                        //           value: gender,
+                        //           child: Text(gender),
+                        //         );
+                        //       }).toList(),
+                        //   onChanged: (String? newValue) {
+                        //     setState(() {
+                        //       _selectedGender = newValue;
+                        //     });
+                        //   },
+                        //   validator: (value) {
+                        //     if (value == null || value.isEmpty) {
+                        //       return AppStrings.pleaseSelectGender;
+                        //     }
+                        //     return null;
+                        //   },
+                        // ),
+                        // const SizedBox(height: 16),
 
                         // Native Language Dropdown
                         DropdownButtonFormField<String>(
@@ -363,7 +418,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -372,19 +427,19 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             filled: true,
                             fillColor:
                                 Get.isDarkMode
-                                    ? const Color(0xFF1E1E1E)
-                                    : Colors.grey[100],
+                                    ? AppColors.bgDarkSecondary
+                                    : AppColors.primaryLightGrey,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
-                                      : Colors.grey[600],
+                                      : AppColors.textColor,
                             ),
                           ),
                           items:
@@ -412,7 +467,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         ElevatedButton(
                           onPressed: _isLoading ? null : _submitProfile,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A237E),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 48,
