@@ -16,7 +16,6 @@ part 'deck_state.dart';
 class DeckBloc extends Bloc<DeckEvent, DeckState> {
   final AppBloc _appBloc;
   final AppService _service;
-  final String userId = 'Z5ZYguQ3nqjqSApQxZaH';
 
   DeckBloc(this._appBloc, this._service)
     : super(DeckState(controller: CardSwiperController(), wordQueue: Queue<String>())) {
@@ -27,24 +26,39 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
   }
 
   void _onInitializeDeckRequested(InitializeDeckRequested event, Emitter<DeckState> emit) async {
+    emit(state.copyWith(status: DeckStateStatus.loading));
+
     Deck? deck = _appBloc.state.decks.firstWhereOrNull((a) => a.id == event.deckId);
 
-    emit(
-      state.copyWith(
-        deck: deck,
-        status: DeckStateStatus.success,
-        wordQueue: Queue<String>.of(deck?.words.map((a) => a.text) ?? []),
-      ),
-    );
+    if (deck != null) {
+      try {
+        List<Word> words = await _service.fetchWordMeaningsFromWordList(
+          deck.words.take(10).toList(),
+          _appBloc.state.appUser.country,
+        );
+        emit(
+          state.copyWith(
+            deck: deck.copyWith(words: words),
+            status: DeckStateStatus.success,
+            wordQueue: Queue<String>.of(deck.words.map((a) => a.text) ?? []),
+          ),
+        );
+      } catch (e) {
+        print(e);
+        emit(state.copyWith(status: DeckStateStatus.error));
+      }
+    } else {
+      emit(state.copyWith(status: DeckStateStatus.error));
+    }
   }
 
   void _onMarkWorkAsKnownRequested(MarkWorkAsKnownRequested event, Emitter<DeckState> emit) async {
-    _service.markWordAsKnow(userId, event.word);
+    _service.markWordAsKnow(_appBloc.userId, event.word);
     add(ReorderDeckWithSRA());
   }
 
   void _onMarkWorkAsNotKnownRequested(MarkWorkAsNotKnownRequested event, Emitter<DeckState> emit) async {
-    _service.markWordAsDoNotKnow(userId, event.word);
+    _service.markWordAsDoNotKnow(_appBloc.userId, event.word);
     add(ReorderDeckWithSRA());
   }
 

@@ -38,8 +38,8 @@ class DeckCard extends StatelessWidget {
             Get.toNamed(Routes.flashcardsDeck, parameters: {'deckId': deck.id});
           },
           child: Card(
-            margin: const EdgeInsets.symmetric(vertical: 4),
             elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             color:
                 isDeckNew
                     ? Color(0xFFD4D8E0)
@@ -55,18 +55,20 @@ class DeckCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(FontAwesomeIcons.solidCircle, size: 10),
+                          Icon(FontAwesomeIcons.solidCircle, size: 8),
                           SizedBox(width: 12),
                           Text(
                             deck.deckName,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 18),
                           ),
                           Spacer(),
                           Text(
                             isDeckNew ? '$total words' : '${(mastered / total * 100).toStringAsFixed(0)}%',
                             style: Theme.of(
                               context,
-                            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 20),
+                            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 18),
                           ),
                           if (!isDeckNew) ...{
                             SizedBox(width: 4),
@@ -108,7 +110,7 @@ class DeckCard extends StatelessWidget {
                             : isDeckCompleted
                             ? Color(0xffec6b6e)
                             : Color(0xFFEFB805),
-                    borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12)),
+                    borderRadius: BorderRadius.only(bottomLeft: Radius.circular(8), bottomRight: Radius.circular(8)),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Row(
@@ -129,7 +131,7 @@ class DeckCard extends StatelessWidget {
                             : isDeckCompleted
                             ? 'Mastered $total words'
                             : 'Resume Your Practice',
-                        style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite),
+                        style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite, fontSize: 15),
                       ),
                       SizedBox(width: 8),
                       Icon(FontAwesomeIcons.arrowRight, color: AppColors.primaryWhite, size: 16),

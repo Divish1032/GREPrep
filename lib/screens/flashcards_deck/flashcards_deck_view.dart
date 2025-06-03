@@ -41,10 +41,10 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
             for (var wordId in deckWordIds) {
               AppWordActivity? wordActivity = appState.wordActivity[wordId];
               if (wordActivity != null) {
-                masteredWordsCount = wordActivity.reps >= 3 ? masteredWordsCount + 1 : masteredWordsCount;
-                learningWordsCount = wordActivity.reps == 0 ? learningWordsCount + 1 : learningWordsCount;
+                masteredWordsCount = wordActivity.reps == 3 ? masteredWordsCount + 1 : masteredWordsCount;
+                learningWordsCount = wordActivity.reps == 1 ? learningWordsCount + 1 : learningWordsCount;
                 //TODO check if else
-                reviewingWordsCount = wordActivity.reps >= 1 ? reviewingWordsCount + 1 : reviewingWordsCount;
+                reviewingWordsCount = wordActivity.reps == 2 ? reviewingWordsCount + 1 : reviewingWordsCount;
                 viewedWordsCount = wordActivity.viewed ? viewedWordsCount + 1 : viewedWordsCount;
               }
             }
@@ -125,14 +125,16 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                                 children: [
                                   ActionButton(
                                     icon: Icons.close,
+                                    text: "Don't Know",
                                     // onTap: () => context.read<DeckBloc>().add(MarkWorkAsNotKnownRequested(word)),
                                   ),
                                   ActionButton(
                                     icon: Icons.remove_red_eye,
                                     active: _showMeaning,
+                                    text: "Meaning",
                                     onTap: () => setState(() => _showMeaning = !_showMeaning),
                                   ),
-                                  ActionButton(icon: Icons.thumb_up, active: true),
+                                  ActionButton(icon: Icons.thumb_up, active: true, text: "Know"),
                                 ],
                               ),
                               SizedBox(height: size.height * 0.02),
