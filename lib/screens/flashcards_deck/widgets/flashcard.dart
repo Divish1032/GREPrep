@@ -23,7 +23,6 @@ class FlashCardWidget extends StatelessWidget {
             cardsCount: state.deck.words.length,
             numberOfCardsDisplayed: 2,
             onSwipe: (oldIndex, newIndex, direction) {
-              print('old - $oldIndex --- new - $newIndex --- direction - $direction');
               if (direction == CardSwiperDirection.left) {
                 context.read<DeckBloc>().add(MarkWorkAsNotKnownRequested(state.deck.words[oldIndex]));
               } else if (direction == CardSwiperDirection.right) {
@@ -84,24 +83,12 @@ class FlashCardWidget extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      FlashcardMeaningTile(
-                                        label: 'MEANING:',
-                                        text:
-                                            'An organization whose purpose is to advance the study of a particular subject.',
-                                      ),
-
-                                      FlashcardMeaningTile(
-                                        label: 'EXAMPLES:',
-                                        listTexts: [
-                                          'The National Institutes of Health fund medical research in many areas.',
-                                          'The National Institutes of Health fund medical research in many areas.',
-                                        ],
-                                      ),
-                                      FlashcardMeaningTile(
-                                        label: 'MNEMONIC:',
-                                        text:
-                                            'Imagine spores scattering randomly across a forest floor, remindin across a forest floor, reminding you that sporadic events appear here and there, not all at once.',
-                                      ),
+                                      if (word.meaning != null)
+                                        FlashcardMeaningTile(label: 'MEANING:', text: word.meaning!),
+                                      if (word.example != null)
+                                        FlashcardMeaningTile(label: 'EXAMPLES:', listTexts: word.example!),
+                                      if (word.customMeaning != null)
+                                        FlashcardMeaningTile(label: 'CUSTOM MEANING:', text: word.customMeaning!),
                                     ],
                                   ),
                                 ),

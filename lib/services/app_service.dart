@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:get/get.dart';
 import 'package:gre_prep/constants/dummy.dart';
 import 'package:gre_prep/models/app_user_model.dart';
 import 'package:gre_prep/models/app_word_activity_model.dart';
 import 'package:gre_prep/models/last_session.dart';
+import 'package:gre_prep/services/dio_service.dart';
 
 import '../constants/key.dart';
 import '../models/deck_model.dart';
@@ -12,6 +14,7 @@ import '../models/word_model.dart';
 
 class AppService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final DioService httpService = DioService();
 
   Future<AppUser> fetchAppUserDocument(String userId) async {
     final response = await _firestore.collection('users').doc(userId).get();
@@ -100,5 +103,36 @@ class AppService {
       '${word.id}.viewed': true,
       '${word.id}.reps': 0,
     });
+  }
+
+  Future<List<Word>> fetchWordMeaningsFromWordList(List<Word> wordsList, String country) async {
+    try {
+      List<String> wordsText = wordsList.map((a) => a.text.toLowerCase()).toList();
+      wordsText.removeWhere((a) => a.isEmpty);
+
+      if (wordsText.isEmpty || country.isEmpty) return [];
+
+      var response = await httpService.post('$backendApiUrl/$fetchListWordsMeaning', {
+        "words": wordsText,
+        "country": country.toLowerCase(),
+      });
+
+      if (response != null && response is List) {
+        return wordsList.map((word) {
+          final wordResponse = response.firstWhereOrNull((a) => a['word'] == word.text.toLowerCase());
+          String? meaning = wordResponse['meaning'];
+          String? customMeaning = wordResponse['custom_meaning'];
+          List examplesRaw = wordResponse['sentences'] ?? [];
+          List<String> examples = examplesRaw.map((a) => a.toString()).toList();
+
+          return meaning != null && customMeaning != null && examples.isNotEmpty
+              ? word.copyWith(example: examples, meaning: meaning, customMeaning: customMeaning)
+              : word;
+        }).toList();
+      }
+      return [];
+    } catch (e) {
+      rethrow;
+    }
   }
 }

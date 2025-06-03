@@ -1,3 +1,4 @@
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -6,13 +7,37 @@ import 'package:gre_prep/blocs/auth/auth_bloc.dart';
 import 'package:gre_prep/constants/colors.dart';
 import 'package:gre_prep/routes/app_routes.dart';
 
+import '../../../localization/app_translations.dart';
+import '../../../localization/locale_service.dart';
 import '../../../theme/theme_service.dart';
 
 typedef VoidCallback = void Function();
 typedef BoolCallback = void Function(bool);
 
-class AppDrawer extends StatelessWidget {
+class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
+
+  @override
+  State<AppDrawer> createState() => _AppDrawerState();
+}
+
+class _AppDrawerState extends State<AppDrawer> {
+  late Locale _selectedLocale;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedLocale = LocaleService.locale;
+  }
+
+  void _onLocaleChanged(Locale? locale) {
+    if (locale != null) {
+      LocaleService.changeLocale(locale);
+      setState(() {
+        _selectedLocale = locale;
+      });
+    }
+  }
 
   void _toggleTheme() {
     ThemeService.switchTheme();
@@ -36,7 +61,6 @@ class AppDrawer extends StatelessWidget {
   }
 
   void _logout(BuildContext context) {
-    // Show confirmation dialog
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -44,10 +68,7 @@ class AppDrawer extends StatelessWidget {
           title: const Text('Logout'),
           content: const Text('Are you sure you want to logout?'),
           actions: <Widget>[
-            TextButton(
-              child: const Text('Cancel'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+            TextButton(child: const Text('Cancel'), onPressed: () => Navigator.of(context).pop()),
             TextButton(
               child: const Text('Logout'),
               onPressed: () {
@@ -111,10 +132,7 @@ class AppDrawer extends StatelessWidget {
                     top: 8,
                     right: 0,
                     child: IconButton(
-                      icon: Icon(
-                        FontAwesomeIcons.userPen,
-                        color: AppColors.primaryWhite,
-                      ),
+                      icon: Icon(FontAwesomeIcons.userPen, color: AppColors.primaryWhite),
                       onPressed: () {
                         _editProfile();
                         Get.back();
@@ -140,6 +158,42 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             ListTile(
+              leading: Icon(FontAwesomeIcons.language),
+              title: const Text('Language'),
+              trailing: Container(
+                decoration: BoxDecoration(
+                  color: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: DropdownButton<Locale>(
+                  value: _selectedLocale,
+                  underline: const SizedBox(),
+                  onChanged: _onLocaleChanged,
+                  padding: EdgeInsets.zero,
+                  isDense: true,
+                  items: List.generate(
+                    AppTranslations.locales.length,
+                    (i) => DropdownMenuItem(
+                      value: AppTranslations.locales[i],
+                      child: Row(
+                        children: [
+                          CountryFlag.fromLanguageCode(
+                            AppTranslations.locales[i].languageCode,
+                            width: 18,
+                            height: 18,
+                            shape: const Circle(),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(AppTranslations.languageNames[i], style: context.textTheme.bodyMedium),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            ListTile(
               leading: const Icon(FontAwesomeIcons.file),
               title: const Text('Terms and Conditions'),
               onTap: () {
@@ -159,8 +213,8 @@ class AppDrawer extends StatelessWidget {
               leading: const Icon(FontAwesomeIcons.addressCard),
               title: const Text('Contact Us'),
               onTap: () {
-                _openContactUs();
                 Get.back();
+                _openContactUs();
               },
             ),
             ListTile(
@@ -179,11 +233,12 @@ class AppDrawer extends StatelessWidget {
                 Get.back();
               },
             ),
-            SizedBox(height: size.height * 0.24),
+            SizedBox(height: size.height * 0.21),
             Padding(
               padding: const EdgeInsets.all(20.0),
               child: Text('Version 1.0.0', style: context.textTheme.bodyLarge),
             ),
+            // SizedBox(height: size.height * 0.),
           ],
         ),
       ),
