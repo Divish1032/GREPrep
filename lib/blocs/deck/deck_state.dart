@@ -8,7 +8,7 @@ class DeckState extends Equatable {
   final Deck greDeck;
   final DeckStateStatus status;
   final List<Word> wordList;
-  final int currentWordIndex;
+  // final int currentWordIndex;
   final bool isMeaningLoading;
 
   const DeckState({
@@ -17,24 +17,24 @@ class DeckState extends Equatable {
     this.greDeck = Deck.empty,
     this.deckId = '',
     this.status = DeckStateStatus.loading,
-    this.currentWordIndex = 0,
+    // this.currentWordIndex = 0,
     this.isMeaningLoading = false,
   });
 
   @override
-  List<Object> get props => [greDeck, deckId, status, wordList, currentWordIndex, controller, isMeaningLoading];
+  List<Object> get props => [greDeck, deckId, status, wordList, controller, isMeaningLoading];
 
   DeckState copyWith({
     Deck? greDeck,
     String? deckId,
-    int? currentWordIndex,
+    // int? currentWordIndex,
     DeckStateStatus? status,
     List<Word>? wordList,
     bool? isMeaningLoading,
   }) {
     return DeckState(
       controller: controller,
-      currentWordIndex: currentWordIndex ?? this.currentWordIndex,
+      // currentWordIndex: currentWordIndex ?? this.currentWordIndex,
       deckId: deckId ?? this.deckId,
       wordList: wordList ?? this.wordList,
       greDeck: greDeck ?? this.greDeck,

@@ -48,7 +48,7 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
         );
 
         final List<Word> wordsWithMeaning = resultsPerBatch.expand((r) => r).toList();
-
+        print('total words with meaning - ${wordsWithMeaning.where((a) => a.meaning != null).length}');
         List<Word> deckOrderWords =
             deckOrderWordIds != null
                 ? deckOrderWordIds.map((a) {
@@ -63,7 +63,6 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
             greDeck: greDeck,
             status: DeckStateStatus.success,
             wordList: deckOrderWords,
-            currentWordIndex: 0,
             isMeaningLoading: false,
           ),
         );
@@ -77,24 +76,30 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
   }
 
   void _onMarkWorkAsKnownRequested(MarkWorkAsKnownRequested event, Emitter<DeckState> emit) async {
-    _service.markWordAsKnow(_appBloc.userId, event.word);
-    emit(state.copyWith(currentWordIndex: state.currentWordIndex + 1));
-    add(ReorderDeckWithSRA(true));
+    add(ReorderDeckWithSRA(word: state.wordList[0], reps: event.reps));
+    _service.markWordAsKnow(_appBloc.userId, state.wordList[0]);
   }
 
   void _onMarkWorkAsNotKnownRequested(MarkWorkAsNotKnownRequested event, Emitter<DeckState> emit) async {
-    _service.markWordAsDoNotKnow(_appBloc.userId, event.word);
-    emit(state.copyWith(currentWordIndex: state.currentWordIndex + 1));
-
-    add(ReorderDeckWithSRA(false));
+    add(ReorderDeckWithSRA(word: state.wordList[0], reps: 0));
+    _service.markWordAsDoNotKnow(_appBloc.userId, state.wordList[0]);
   }
 
   void _onReorderDeckWithSRA(ReorderDeckWithSRA event, Emitter<DeckState> emit) async {
-    _service.saveDeckOrder(
-      _appBloc.userId,
-      state.wordList.sublist(state.currentWordIndex).map((a) => a.id).toList(),
-      state.greDeck.id,
-    );
+    List<Word> currentWordListOrder = state.wordList.length > 1 ? state.wordList.sublist(1).toList() : [];
+    int newOccurrenceIndex =
+        event.reps == 0
+            ? 3
+            : event.reps == 1
+            ? (state.greDeck.words.length * 0.1).round()
+            : event.reps == 2
+            ? (state.greDeck.words.length * 0.3).round()
+            : -1;
+    if (newOccurrenceIndex != -1) {
+      currentWordListOrder.insert(newOccurrenceIndex, event.word);
+    }
+    _service.saveDeckOrder(_appBloc.userId, currentWordListOrder.map((a) => a.id).toList(), state.greDeck.id);
+    emit(state.copyWith(wordList: currentWordListOrder));
   }
 
   void _onResetDeck(ResetDeck event, Emitter<DeckState> emit) async {

@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "256772951674-2heg96mknn9denaviceurgpl4ngg9i50.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gre.prep.gre_prep",
+            "certificate_hash": "c20bb2fa898bca20f341dbe4f98f03480433d88c"
+          }
+        },
+        {
           "client_id": "256772951674-crjni4idnvt6gd8fcnsjl6jqbb0g75sm.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

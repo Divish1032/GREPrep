@@ -11,15 +11,13 @@ class InitializeDeckRequested extends DeckEvent {
 }
 
 class MarkWorkAsKnownRequested extends DeckEvent {
-  final Word word;
+  final int reps;
 
-  MarkWorkAsKnownRequested(this.word);
+  MarkWorkAsKnownRequested(this.reps);
 }
 
 class MarkWorkAsNotKnownRequested extends DeckEvent {
-  final Word word;
-
-  MarkWorkAsNotKnownRequested(this.word);
+  MarkWorkAsNotKnownRequested();
 }
 
 class LastSessionDataUpdate extends DeckEvent {
@@ -30,9 +28,10 @@ class LastSessionDataUpdate extends DeckEvent {
 }
 
 class ReorderDeckWithSRA extends DeckEvent {
-  final bool isWordMarkedKnown;
+  final Word word;
+  final int reps;
 
-  ReorderDeckWithSRA(this.isWordMarkedKnown);
+  ReorderDeckWithSRA({required this.reps, required this.word});
 }
 
 class ResetDeck extends DeckEvent {

@@ -65,8 +65,6 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                   Word word = state.wordList.elementAt(index);
                   int wordReps = appState.wordActivity[word.id]?.reps ?? 0;
                   bool isViewed = appState.wordActivity[word.id]?.viewed ?? false;
-                  print(appState.wordActivity[word.id]);
-
                   String statusText =
                       wordReps == 0 && !isViewed
                           ? 'New'

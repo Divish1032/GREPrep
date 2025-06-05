@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:gre_prep/screens/flashcards_deck/widgets/deck_complete_card.dart';
@@ -159,7 +158,7 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                                   StatusIndicator(label: 'Mastered', words: masteredWords, dotColor: Colors.green),
                                 ],
                               ),
-                              state.wordList.isNotEmpty && state.currentWordIndex < state.wordList.length
+                              state.wordList.isNotEmpty && state.wordList.isNotEmpty
                                   ? FlashCardWidget(showMeaning: _showMeaning)
                                   : DeckCompleteCard(
                                     deckName: state.greDeck.deckName,
@@ -186,29 +185,33 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                                     },
                                   ),
                               SizedBox(height: _showMeaning ? 0 : size.height * 0.04),
-                              if (state.wordList.isNotEmpty && state.currentWordIndex < state.wordList.length)
+                              if (state.wordList.isNotEmpty && state.wordList.isNotEmpty)
                                 AnimatedFlashcardButtons(
                                   onDoNotKnowTapped: () async {
-                                    context.read<DeckBloc>().add(
-                                      MarkWorkAsNotKnownRequested(state.wordList[state.currentWordIndex]),
-                                    );
-                                    context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
-                                    setState(() {
-                                      _showMeaning = false;
-                                    });
+                                    Word currentWord = state.wordList[0];
+                                    AppWordActivity? currentWordActivity = appState.wordActivity[currentWord.id];
+                                    int reps = currentWordActivity?.reps ?? 0;
+                                    bool isWordNew = !(currentWordActivity?.viewed ?? false);
+                                    if (reps == 0 && isWordNew) {
+                                      context.read<DeckBloc>().add(MarkWorkAsKnownRequested(reps + 1));
+                                      context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
+                                    } else {
+                                      context.read<DeckBloc>().add(MarkWorkAsNotKnownRequested());
+                                    }
+                                    setState(() => _showMeaning = false);
                                     await Future.delayed(Duration(milliseconds: 400));
-                                    state.controller.swipe(CardSwiperDirection.left);
                                   },
                                   onKnowTapped: () async {
-                                    context.read<DeckBloc>().add(
-                                      MarkWorkAsKnownRequested(state.wordList[state.currentWordIndex]),
-                                    );
-                                    context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
-                                    setState(() {
-                                      _showMeaning = false;
-                                    });
+                                    Word currentWord = state.wordList[0];
+                                    AppWordActivity? currentWordActivity = appState.wordActivity[currentWord.id];
+                                    int reps = currentWordActivity?.reps ?? 0;
+                                    bool isWordNew = !(currentWordActivity?.viewed ?? false);
+                                    if (reps == 0 && isWordNew) {
+                                      context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
+                                    }
+                                    context.read<DeckBloc>().add(MarkWorkAsKnownRequested(reps + 1));
+                                    setState(() => _showMeaning = false);
                                     await Future.delayed(Duration(milliseconds: 400));
-                                    state.controller.swipe(CardSwiperDirection.right);
                                   },
                                   showMeaning: () {
                                     setState(() {

@@ -29,7 +29,7 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
   @override
   void initState() {
     super.initState();
-    _fillController = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))
+    _fillController = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000))
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
           setState(() => _showMeaningButtonActive = true);

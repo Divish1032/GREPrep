@@ -17,12 +17,11 @@ class AuthService {
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  Future<void> _createInitialUserDocuments(String userId, String email) async {
+  Future<void> _createInitialUserDocuments(String userId) async {
     await Future.wait([
       _firestore.collection('users').doc(userId).set({
         'createdAt': FieldValue.serverTimestamp(),
         'lastActive': FieldValue.serverTimestamp(),
-        'email': email,
         'isProfileCompleted': false,
       }),
       _firestore.collection('user_word_activity').doc(userId).set({'createdAt': FieldValue.serverTimestamp()}),
@@ -73,7 +72,7 @@ class AuthService {
     try {
       final userCredential = await _auth.createUserWithEmailAndPassword(email: email, password: password);
 
-      await _createInitialUserDocuments(userCredential.user!.uid, email);
+      await _createInitialUserDocuments(userCredential.user!.uid);
 
       return userCredential;
     } on FirebaseAuthException catch (e) {
@@ -109,7 +108,7 @@ class AuthService {
 
       final userDoc = await _firestore.collection('users').doc(userCredential.user!.uid).get();
       if (!userDoc.exists) {
-        await _createInitialUserDocuments(userCredential.user!.uid, userCredential.user?.email ?? '');
+        await _createInitialUserDocuments(userCredential.user!.uid);
       } else {
         final isComplete = await isProfileComplete(userCredential.user!.uid);
         if (!isComplete) {
@@ -157,7 +156,7 @@ class AuthService {
 
       final userDoc = await _firestore.collection('users').doc(userCredential.user!.uid).get();
       if (!userDoc.exists) {
-        await _createInitialUserDocuments(userCredential.user!.uid, userCredential.user?.email ?? '');
+        await _createInitialUserDocuments(userCredential.user!.uid);
       } else {
         final isComplete = await isProfileComplete(userCredential.user!.uid);
         if (!isComplete) {
@@ -205,8 +204,6 @@ class AuthService {
       if (token.isEmpty) {
         throw ('Invalid authorization given. Please try again');
       }
-      print(token);
-      print('\n');
 
       await _service.post('$backendApiUrl/$deleteAccountApi', {}, headers: {'Authorization': 'Bearer $token'});
     } catch (e) {
