@@ -1,40 +1,35 @@
 // services/auth_service.dart
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:gre_prep/services/dio_service.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+
+import '../constants/key.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final DioService _service = DioService();
 
-  // Get current user
   User? get currentUser => _auth.currentUser;
 
-  // Stream of auth changes
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Create initial user documents
-  Future<void> _createInitialUserDocuments(String userId) async {
-    // Create empty user document
-    await _firestore.collection('users').doc(userId).set({
-      'createdAt': FieldValue.serverTimestamp(),
-      'lastActive': FieldValue.serverTimestamp(),
-      'totalWords': 0,
-      'masteredWords': 0,
-      'isProfileCompleted': false, // Initialize profile as false
-    });
-
-    // Create empty word activity document
-    await _firestore.collection('user_word_activity').doc(userId).set({
-      'createdAt': FieldValue.serverTimestamp(),
-      'lastUpdated': FieldValue.serverTimestamp(),
-      'words': {},
-    });
+  Future<void> _createInitialUserDocuments(String userId, String email) async {
+    await Future.wait([
+      _firestore.collection('users').doc(userId).set({
+        'createdAt': FieldValue.serverTimestamp(),
+        'lastActive': FieldValue.serverTimestamp(),
+        'email': email,
+        'isProfileCompleted': false,
+      }),
+      _firestore.collection('user_word_activity').doc(userId).set({'createdAt': FieldValue.serverTimestamp()}),
+      _firestore.collection('user_deck_order').doc(userId).set({'createdAt': FieldValue.serverTimestamp()}),
+    ]);
   }
 
-  // Check if user profile is complete
   Future<bool> isProfileComplete(String userId) async {
     try {
       final doc = await _firestore.collection('users').doc(userId).get();
@@ -44,25 +39,13 @@ class AuthService {
     }
   }
 
-  // Sign in with email and password
-  Future<UserCredential> signInWithEmailPassword(
-    String email,
-    String password,
-  ) async {
+  Future<UserCredential> signInWithEmailPassword(String email, String password) async {
     try {
-      final userCredential = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final userCredential = await _auth.signInWithEmailAndPassword(email: email, password: password);
 
-      // Check if profile is complete
       final isComplete = await isProfileComplete(userCredential.user!.uid);
       if (!isComplete) {
-        // Set profile to false if not complete
-        await _firestore
-            .collection('users')
-            .doc(userCredential.user!.uid)
-            .update({'isProfileCompleted': false});
+        await _firestore.collection('users').doc(userCredential.user!.uid).update({'isProfileCompleted': false});
       }
 
       return userCredential;
@@ -86,19 +69,11 @@ class AuthService {
     }
   }
 
-  // Register with email and password
-  Future<UserCredential> registerWithEmailPassword(
-    String email,
-    String password,
-  ) async {
+  Future<UserCredential> registerWithEmailPassword(String email, String password) async {
     try {
-      final userCredential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final userCredential = await _auth.createUserWithEmailAndPassword(email: email, password: password);
 
-      // Create initial documents for new user
-      await _createInitialUserDocuments(userCredential.user!.uid);
+      await _createInitialUserDocuments(userCredential.user!.uid, email);
 
       return userCredential;
     } on FirebaseAuthException catch (e) {
@@ -110,9 +85,7 @@ class AuthService {
         case 'operation-not-allowed':
           throw Exception('Email/password accounts are not enabled.');
         case 'weak-password':
-          throw Exception(
-            'The password is too weak. Please use a stronger password.',
-          );
+          throw Exception('The password is too weak. Please use a stronger password.');
         default:
           throw Exception('Failed to create account: ${e.message}');
       }
@@ -121,14 +94,12 @@ class AuthService {
     }
   }
 
-  // Sign in with Google
   Future<UserCredential> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) throw Exception('Google sign in aborted');
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
@@ -136,24 +107,13 @@ class AuthService {
 
       final userCredential = await _auth.signInWithCredential(credential);
 
-      // Check if this is a new user
-      final userDoc =
-          await _firestore
-              .collection('users')
-              .doc(userCredential.user!.uid)
-              .get();
+      final userDoc = await _firestore.collection('users').doc(userCredential.user!.uid).get();
       if (!userDoc.exists) {
-        // Create initial documents for new Google sign-in user
-        await _createInitialUserDocuments(userCredential.user!.uid);
+        await _createInitialUserDocuments(userCredential.user!.uid, userCredential.user?.email ?? '');
       } else {
-        // Check if profile is complete
         final isComplete = await isProfileComplete(userCredential.user!.uid);
         if (!isComplete) {
-          // Set profile to false if not complete
-          await _firestore
-              .collection('users')
-              .doc(userCredential.user!.uid)
-              .update({'isProfileCompleted': false});
+          await _firestore.collection('users').doc(userCredential.user!.uid).update({'isProfileCompleted': false});
         }
       }
 
@@ -161,9 +121,7 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'account-exists-with-different-credential':
-          throw Exception(
-            'An account already exists with the same email address but different sign-in credentials.',
-          );
+          throw Exception('An account already exists with the same email address but different sign-in credentials.');
         case 'invalid-credential':
           throw Exception('The credential is invalid or has expired.');
         case 'operation-not-allowed':
@@ -180,51 +138,30 @@ class AuthService {
     }
   }
 
-  // Sign in with Apple
   Future<UserCredential> signInWithApple() async {
     try {
       final appleCredential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
+        scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
       );
 
-      // Create an OAuthCredential from the credential
-      final oauthCredential = OAuthProvider('apple.com').credential(
-        idToken: appleCredential.identityToken,
-        accessToken: appleCredential.authorizationCode,
-      );
+      final oauthCredential = OAuthProvider(
+        'apple.com',
+      ).credential(idToken: appleCredential.identityToken, accessToken: appleCredential.authorizationCode);
 
-      // Sign in with the credential
       final userCredential = await _auth.signInWithCredential(oauthCredential);
 
-      // If this is a new user, update their display name if provided
-      if (appleCredential.givenName != null &&
-          appleCredential.familyName != null) {
-        final displayName =
-            '${appleCredential.givenName} ${appleCredential.familyName}';
+      if (appleCredential.givenName != null && appleCredential.familyName != null) {
+        final displayName = '${appleCredential.givenName} ${appleCredential.familyName}';
         await userCredential.user?.updateDisplayName(displayName);
       }
 
-      // Check if this is a new user
-      final userDoc =
-          await _firestore
-              .collection('users')
-              .doc(userCredential.user!.uid)
-              .get();
+      final userDoc = await _firestore.collection('users').doc(userCredential.user!.uid).get();
       if (!userDoc.exists) {
-        // Create initial documents for new Apple sign-in user
-        await _createInitialUserDocuments(userCredential.user!.uid);
+        await _createInitialUserDocuments(userCredential.user!.uid, userCredential.user?.email ?? '');
       } else {
-        // Check if profile is complete
         final isComplete = await isProfileComplete(userCredential.user!.uid);
         if (!isComplete) {
-          // Set profile to false if not complete
-          await _firestore
-              .collection('users')
-              .doc(userCredential.user!.uid)
-              .update({'isProfileCompleted': false});
+          await _firestore.collection('users').doc(userCredential.user!.uid).update({'isProfileCompleted': false});
         }
       }
 
@@ -232,9 +169,7 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'account-exists-with-different-credential':
-          throw Exception(
-            'An account already exists with the same email address but different sign-in credentials.',
-          );
+          throw Exception('An account already exists with the same email address but different sign-in credentials.');
         case 'invalid-credential':
           throw Exception('The credential is invalid or has expired.');
         case 'operation-not-allowed':
@@ -251,18 +186,31 @@ class AuthService {
     }
   }
 
-  // Sign out
   Future<void> signOut() async {
     await _googleSignIn.signOut();
     await _auth.signOut();
   }
 
-  // Reset password
   Future<void> resetPassword(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email);
     } catch (e) {
       throw Exception('Failed to send password reset email: $e');
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    try {
+      String token = await _auth.currentUser?.getIdToken() ?? '';
+      if (token.isEmpty) {
+        throw ('Invalid authorization given. Please try again');
+      }
+      print(token);
+      print('\n');
+
+      await _service.post('$backendApiUrl/$deleteAccountApi', {}, headers: {'Authorization': 'Bearer $token'});
+    } catch (e) {
+      throw Exception('Failed to delete account: $e');
     }
   }
 }

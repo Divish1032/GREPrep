@@ -22,6 +22,19 @@ class MarkWorkAsNotKnownRequested extends DeckEvent {
   MarkWorkAsNotKnownRequested(this.word);
 }
 
+class LastSessionDataUpdate extends DeckEvent {
+  final int viewed;
+  final bool resetLastSession;
+
+  LastSessionDataUpdate(this.viewed, {this.resetLastSession = false});
+}
+
 class ReorderDeckWithSRA extends DeckEvent {
-  ReorderDeckWithSRA();
+  final bool isWordMarkedKnown;
+
+  ReorderDeckWithSRA(this.isWordMarkedKnown);
+}
+
+class ResetDeck extends DeckEvent {
+  ResetDeck();
 }

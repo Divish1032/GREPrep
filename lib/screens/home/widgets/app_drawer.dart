@@ -1,4 +1,7 @@
-import 'package:country_flags/country_flags.dart';
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -6,15 +9,12 @@ import 'package:get/get.dart';
 import 'package:gre_prep/blocs/auth/auth_bloc.dart';
 import 'package:gre_prep/constants/colors.dart';
 import 'package:gre_prep/routes/app_routes.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../../../localization/app_translations.dart';
+import '../../../blocs/app/app_bloc.dart';
 import '../../../localization/locale_service.dart';
 import '../../../theme/theme_service.dart';
-
-typedef VoidCallback = void Function();
-typedef BoolCallback = void Function(bool);
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -50,16 +50,25 @@ class _AppDrawerState extends State<AppDrawer> {
     Get.toNamed(Routes.editProfile);
   }
 
-  void _openTermsAndConditions() {
-    Get.snackbar('Action', 'Open Terms and Conditions!');
+  void _openTermsAndConditions() async {
+    String url = context.read<AppBloc>().state.appConstants['tncUrl'] ?? '';
+    if (!await launchUrl(Uri.parse(url))) {
+      log('Could not launch $url');
+    }
   }
 
-  void _openPrivacyPolicy() {
-    Get.snackbar('Action', 'Open Privacy Policy!');
+  void _openPrivacyPolicy() async {
+    String url = context.read<AppBloc>().state.appConstants['privacyPolicyUrl'] ?? '';
+    if (!await launchUrl(Uri.parse(url))) {
+      log('Could not launch $url');
+    }
   }
 
-  void _openContactUs() {
-    Get.snackbar('Action', 'Open Contact Us!');
+  void _openContactUs() async {
+    String url = context.read<AppBloc>().state.appConstants['contactUsForm'] ?? '';
+    if (!await launchUrl(Uri.parse(url))) {
+      log('Could not launch $url');
+    }
   }
 
   void _logout(BuildContext context) {
@@ -86,10 +95,30 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   void _deleteAccount() {
-    Get.snackbar(
-      'Action',
-      'Attempting to delete account (show confirmation first)!',
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Confirm'),
+          content: const Text('Are you sure you want to delete your account?'),
+          actions: <Widget>[
+            TextButton(child: const Text('Cancel'), onPressed: () => Navigator.of(context).pop()),
+            TextButton(
+              child: const Text('Yes'),
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+                context.read<AuthBloc>().add(AuthDeleteAccountRequested());
+              },
+            ),
+          ],
+        );
+      },
     );
+  }
+
+  void _shareApp() {
+    final shareText = "Check out this awesome GRE flashcard app: https://www.google.com";
+    SharePlus.instance.share(ShareParams(text: shareText));
   }
 
   @override
@@ -102,13 +131,7 @@ class _AppDrawerState extends State<AppDrawer> {
         if (state is Unauthenticated) {
           Get.offAllNamed(Routes.login);
         } else if (state is AuthFailure) {
-          Get.snackbar(
-            'Error',
-            state.message,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Drawer(
@@ -116,28 +139,15 @@ class _AppDrawerState extends State<AppDrawer> {
           padding: EdgeInsets.zero,
           children: <Widget>[
             Container(
-              padding: EdgeInsets.only(
-                left: 20,
-                bottom: 20,
-                right: 12,
-                top: size.height * 0.12,
-              ),
+              padding: EdgeInsets.only(left: 20, bottom: 20, right: 12, top: size.height * 0.12),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color:
-                    Get.isDarkMode
-                        ? AppColors.bgDarkSecondary
-                        : Theme.of(context).primaryColor,
+                color: Get.isDarkMode ? AppColors.bgDarkSecondary : Theme.of(context).primaryColor,
               ),
               child: StreamBuilder<DocumentSnapshot>(
-                stream:
-                    FirebaseFirestore.instance
-                        .collection('users')
-                        .doc(user?.uid)
-                        .snapshots(),
+                stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
                 builder: (context, snapshot) {
-                  final userData =
-                      snapshot.data?.data() as Map<String, dynamic>?;
+                  final userData = snapshot.data?.data() as Map<String, dynamic>?;
                   final username = userData?['username'] ?? 'User';
                   final email = user?.email ?? '';
 
@@ -149,27 +159,17 @@ class _AppDrawerState extends State<AppDrawer> {
                         children: <Widget>[
                           Text(
                             username,
-                            style: context.textTheme.headlineMedium?.copyWith(
-                              color: AppColors.primaryWhite,
-                            ),
+                            style: context.textTheme.headlineSmall?.copyWith(color: AppColors.primaryWhite),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            email,
-                            style: context.textTheme.bodyLarge?.copyWith(
-                              color: AppColors.primaryWhite,
-                            ),
-                          ),
+                          Text(email, style: context.textTheme.bodyMedium?.copyWith(color: AppColors.primaryWhite)),
                         ],
                       ),
                       Positioned(
-                        top: 8,
+                        top: 0,
                         right: 0,
                         child: IconButton(
-                          icon: Icon(
-                            FontAwesomeIcons.userPen,
-                            color: AppColors.primaryWhite,
-                          ),
+                          icon: Icon(FontAwesomeIcons.userPen, color: AppColors.primaryWhite),
                           onPressed: _editProfile,
                           tooltip: 'Edit Profile',
                         ),
@@ -180,9 +180,7 @@ class _AppDrawerState extends State<AppDrawer> {
               ),
             ),
             ListTile(
-              leading: Icon(
-                Get.isDarkMode ? FontAwesomeIcons.moon : FontAwesomeIcons.sun,
-              ),
+              leading: Icon(Get.isDarkMode ? FontAwesomeIcons.moon : FontAwesomeIcons.sun),
               title: const Text('Enable dark mode'),
               trailing: Transform.scale(
                 scale: 0.8,
@@ -195,42 +193,42 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
               ),
             ),
-            ListTile(
-              leading: Icon(FontAwesomeIcons.language),
-              title: const Text('Language'),
-              trailing: Container(
-                decoration: BoxDecoration(
-                  color: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: DropdownButton<Locale>(
-                  value: _selectedLocale,
-                  underline: const SizedBox(),
-                  onChanged: _onLocaleChanged,
-                  padding: EdgeInsets.zero,
-                  isDense: true,
-                  items: List.generate(
-                    AppTranslations.locales.length,
-                    (i) => DropdownMenuItem(
-                      value: AppTranslations.locales[i],
-                      child: Row(
-                        children: [
-                          CountryFlag.fromLanguageCode(
-                            AppTranslations.locales[i].languageCode,
-                            width: 18,
-                            height: 18,
-                            shape: const Circle(),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(AppTranslations.languageNames[i], style: context.textTheme.bodyMedium),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            // ListTile(
+            //   leading: Icon(FontAwesomeIcons.language),
+            //   title: const Text('Language'),
+            //   trailing: Container(
+            //     decoration: BoxDecoration(
+            //       color: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
+            //       borderRadius: BorderRadius.circular(20),
+            //     ),
+            //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            //     child: DropdownButton<Locale>(
+            //       value: _selectedLocale,
+            //       underline: const SizedBox(),
+            //       onChanged: _onLocaleChanged,
+            //       padding: EdgeInsets.zero,
+            //       isDense: true,
+            //       items: List.generate(
+            //         AppTranslations.locales.length,
+            //         (i) => DropdownMenuItem(
+            //           value: AppTranslations.locales[i],
+            //           child: Row(
+            //             children: [
+            //               CountryFlag.fromLanguageCode(
+            //                 AppTranslations.locales[i].languageCode,
+            //                 width: 18,
+            //                 height: 18,
+            //                 shape: const Circle(),
+            //               ),
+            //               const SizedBox(width: 6),
+            //               Text(AppTranslations.languageNames[i], style: context.textTheme.bodyMedium),
+            //             ],
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
             ListTile(
               leading: const Icon(FontAwesomeIcons.file),
               title: const Text('Terms and Conditions'),
@@ -256,6 +254,14 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
             ListTile(
+              leading: const Icon(FontAwesomeIcons.share),
+              title: const Text('Share App'),
+              onTap: () {
+                Get.back();
+                _shareApp();
+              },
+            ),
+            ListTile(
               leading: const Icon(FontAwesomeIcons.rightFromBracket),
               title: const Text('Logout'),
               onTap: () {
@@ -264,17 +270,11 @@ class _AppDrawerState extends State<AppDrawer> {
               },
             ),
             ListTile(
-              leading: Icon(
-                FontAwesomeIcons.trashCan,
-                color: AppColors.primaryError,
-              ),
-              title: Text(
-                'Delete Account',
-                style: TextStyle(color: AppColors.primaryError),
-              ),
+              leading: Icon(FontAwesomeIcons.trashCan, color: AppColors.primaryError),
+              title: Text('Delete Account', style: TextStyle(color: AppColors.primaryError)),
               onTap: () {
-                _deleteAccount();
                 Get.back();
+                _deleteAccount();
               },
             ),
             SizedBox(height: size.height * 0.21),

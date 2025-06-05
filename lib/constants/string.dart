@@ -13,7 +13,7 @@ class AppStrings {
   static const email = 'Email';
   static const password = 'Password';
   static const confirmPassword = 'Confirm Password';
-  static const username = 'Username';
+  static const username = 'Name';
   static const country = 'Country';
   static const birthYear = 'Birth Year';
   static const gender = 'Gender';
@@ -23,7 +23,7 @@ class AppStrings {
   static const enterEmail = 'Enter your email';
   static const enterPassword = 'Enter your password';
   static const confirmYourPassword = 'Confirm your password';
-  static const enterUsername = 'Enter your username';
+  static const enterUsername = 'Enter your name';
   static const selectCountry = 'Select your country';
   static const selectBirthYear = 'Select your birth year';
   static const selectGender = 'Select your gender';
@@ -51,8 +51,7 @@ class AppStrings {
   static const pleaseSelectCountry = 'Please select your country';
   static const pleaseSelectBirthYear = 'Please select your birth year';
   static const pleaseSelectGender = 'Please select your gender';
-  static const pleaseSelectNativeLanguage =
-      'Please select your native language';
+  static const pleaseSelectNativeLanguage = 'Please select your native language';
 
   // Social Login
   static const orSignInWith = 'Or sign in with';
@@ -69,8 +68,7 @@ class AppStrings {
 
   // Error Messages
   static const errorUpdatingProfile = 'Error updating profile: ';
-  static const passwordResetEmailSent =
-      'Password reset email sent. Please check your inbox.';
+  static const passwordResetEmailSent = 'Password reset email sent. Please check your inbox.';
   static const unknownError = 'An unknown error occurred';
   static const unexpectedError = 'An unexpected error occurred';
 

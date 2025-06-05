@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:gre_prep/screens/flashcards_deck/widgets/action_button.dart';
+import 'package:get/get.dart';
+import 'package:gre_prep/screens/flashcards_deck/widgets/deck_complete_card.dart';
+import 'package:gre_prep/widgets/error_screen.dart';
 
 import '../../blocs/app/app_bloc.dart';
 import '../../blocs/deck/deck_bloc.dart';
 import '../../models/app_word_activity_model.dart';
+import '../../models/word_model.dart';
+import '../../widgets/loading_widget.dart';
+import 'widgets/action_button.dart';
+import 'widgets/deck_initial_loading.dart';
 import 'widgets/flashcard.dart';
 import 'widgets/status_indicator.dart';
 
@@ -27,29 +34,52 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
       builder: (context, appState) {
         return BlocBuilder<DeckBloc, DeckState>(
           builder: (context, state) {
-            if (state.status == DeckStateStatus.loading) {
-              return SizedBox(height: 400, child: Center(child: CircularProgressIndicator()));
+            if (state.isMeaningLoading) {
+              return DeckInitialLoading();
             }
 
-            int totalWordsCount = state.deck.words.length;
+            if (state.status == DeckStateStatus.loading) {
+              return const LoadingScreen();
+            }
 
-            final List<String> deckWordIds = state.deck.words.map((a) => a.id).toList();
-            int masteredWordsCount = 0;
-            int viewedWordsCount = 0;
-            int learningWordsCount = 0;
-            int reviewingWordsCount = 0;
+            if (state.status == DeckStateStatus.error) {
+              return Scaffold(
+                backgroundColor: Colors.white,
+                body: ErrorScreen(
+                  message: 'Failed to load deck. Please try again.',
+                  onReload: () {
+                    context.read<DeckBloc>().add(InitializeDeckRequested(state.deckId));
+                  },
+                ),
+              );
+            }
+
+            int totalWordsCount = state.greDeck.words.length;
+            final List<String> deckWordIds = state.greDeck.words.map((a) => a.id).toList();
+            List<Word> masteredWords = [];
+            List<Word> viewedWords = [];
+            List<Word> learningWords = [];
+            List<Word> reviewingWords = [];
             for (var wordId in deckWordIds) {
               AppWordActivity? wordActivity = appState.wordActivity[wordId];
               if (wordActivity != null) {
-                masteredWordsCount = wordActivity.reps == 3 ? masteredWordsCount + 1 : masteredWordsCount;
-                learningWordsCount = wordActivity.reps == 1 ? learningWordsCount + 1 : learningWordsCount;
-                //TODO check if else
-                reviewingWordsCount = wordActivity.reps == 2 ? reviewingWordsCount + 1 : reviewingWordsCount;
-                viewedWordsCount = wordActivity.viewed ? viewedWordsCount + 1 : viewedWordsCount;
+                Word? word = state.greDeck.words.firstWhereOrNull((a) => a.id == wordActivity.wordId);
+                if (word != null) {
+                  if (wordActivity.reps == 3) {
+                    masteredWords.add(word);
+                  } else if (wordActivity.reps == 2) {
+                    reviewingWords.add(word);
+                  } else if (wordActivity.reps == 1) {
+                    learningWords.add(word);
+                  }
+                  if (wordActivity.viewed) {
+                    viewedWords.add(word);
+                  }
+                }
               }
             }
 
-            double progress = viewedWordsCount / totalWordsCount;
+            double progress = viewedWords.length / totalWordsCount;
 
             return Scaffold(
               backgroundColor: Colors.white,
@@ -57,20 +87,35 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                 elevation: 0,
                 toolbarHeight: 70,
                 titleSpacing: 4,
-                title: Text(state.deck.deckName, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
+                title: Text(
+                  state.greDeck.deckName,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 20),
+                ),
                 centerTitle: false,
                 flexibleSpace: FlexibleSpaceBar(
                   collapseMode: CollapseMode.none,
                   centerTitle: false,
                   titlePadding: EdgeInsets.only(left: size.width * 0.15, bottom: 2),
-                  title: SizedBox(
-                    width: size.width * 0.78,
-                    child: Tooltip(
-                      message: "Words viewed",
-                      triggerMode: TooltipTriggerMode.tap,
+                  title: InkWell(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        useSafeArea: true,
+                        enableDrag: true,
+
+                        constraints: BoxConstraints(minHeight: 150),
+                        showDragHandle: true,
+                        isScrollControlled: true,
+                        builder: (context) {
+                          return DeckWorkList(words: viewedWords, heading: 'Viewed');
+                        },
+                      );
+                    },
+                    child: SizedBox(
+                      width: size.width * 0.78,
                       child: Row(
                         children: [
-                          Text('$totalWordsCount words', style: Theme.of(context).textTheme.titleMedium),
+                          Text('$totalWordsCount words', style: Theme.of(context).textTheme.titleSmall),
                           SizedBox(width: 8),
                           Expanded(
                             child: TweenAnimationBuilder<double>(
@@ -109,34 +154,69 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  StatusIndicator(label: 'Learning', count: learningWordsCount, dotColor: Colors.blue),
-                                  StatusIndicator(
-                                    label: 'Reviewing',
-                                    count: reviewingWordsCount,
-                                    dotColor: Colors.grey,
-                                  ),
-                                  StatusIndicator(label: 'Mastered', count: masteredWordsCount, dotColor: Colors.green),
+                                  StatusIndicator(label: 'Learning', words: learningWords, dotColor: Colors.blue),
+                                  StatusIndicator(label: 'Reviewing', words: reviewingWords, dotColor: Colors.grey),
+                                  StatusIndicator(label: 'Mastered', words: masteredWords, dotColor: Colors.green),
                                 ],
                               ),
-                              FlashCardWidget(showMeaning: _showMeaning),
+                              state.wordList.isNotEmpty && state.currentWordIndex < state.wordList.length
+                                  ? FlashCardWidget(showMeaning: _showMeaning)
+                                  : DeckCompleteCard(
+                                    deckName: state.greDeck.deckName,
+                                    resetDeck: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext _) {
+                                          return AlertDialog(
+                                            title: const Text('Confirm'),
+                                            content: const Text('Are you sure you want to reset this deck?'),
+                                            actions: <Widget>[
+                                              TextButton(child: const Text('Cancel'), onPressed: () => Get.back()),
+                                              TextButton(
+                                                child: const Text('Confirm'),
+                                                onPressed: () {
+                                                  context.read<DeckBloc>().add(ResetDeck());
+                                                  Get.back();
+                                                },
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                  ),
                               SizedBox(height: _showMeaning ? 0 : size.height * 0.04),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  ActionButton(
-                                    icon: Icons.close,
-                                    text: "Don't Know",
-                                    // onTap: () => context.read<DeckBloc>().add(MarkWorkAsNotKnownRequested(word)),
-                                  ),
-                                  ActionButton(
-                                    icon: Icons.remove_red_eye,
-                                    active: _showMeaning,
-                                    text: "Meaning",
-                                    onTap: () => setState(() => _showMeaning = !_showMeaning),
-                                  ),
-                                  ActionButton(icon: Icons.thumb_up, active: true, text: "Know"),
-                                ],
-                              ),
+                              if (state.wordList.isNotEmpty && state.currentWordIndex < state.wordList.length)
+                                AnimatedFlashcardButtons(
+                                  onDoNotKnowTapped: () async {
+                                    context.read<DeckBloc>().add(
+                                      MarkWorkAsNotKnownRequested(state.wordList[state.currentWordIndex]),
+                                    );
+                                    context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
+                                    setState(() {
+                                      _showMeaning = false;
+                                    });
+                                    await Future.delayed(Duration(milliseconds: 400));
+                                    state.controller.swipe(CardSwiperDirection.left);
+                                  },
+                                  onKnowTapped: () async {
+                                    context.read<DeckBloc>().add(
+                                      MarkWorkAsKnownRequested(state.wordList[state.currentWordIndex]),
+                                    );
+                                    context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
+                                    setState(() {
+                                      _showMeaning = false;
+                                    });
+                                    await Future.delayed(Duration(milliseconds: 400));
+                                    state.controller.swipe(CardSwiperDirection.right);
+                                  },
+                                  showMeaning: () {
+                                    setState(() {
+                                      _showMeaning = true;
+                                    });
+                                  },
+                                  isMeaningVisible: _showMeaning,
+                                ),
                               SizedBox(height: size.height * 0.02),
                             ],
                           ),

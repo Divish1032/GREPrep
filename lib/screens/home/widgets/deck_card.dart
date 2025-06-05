@@ -55,13 +55,13 @@ class DeckCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(FontAwesomeIcons.solidCircle, size: 8),
+                          Icon(FontAwesomeIcons.solidCircle, size: 6),
                           SizedBox(width: 12),
                           Text(
                             deck.deckName,
                             style: Theme.of(
                               context,
-                            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 18),
+                            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500, fontSize: 18),
                           ),
                           Spacer(),
                           Text(

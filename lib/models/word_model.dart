@@ -12,6 +12,12 @@ class Word extends Equatable {
   @override
   List<Object?> get props => [id, text, meaning, example, customMeaning];
 
+  static const empty = Word(id: '', text: '');
+
+  bool get isEmpty => this == empty;
+
+  bool get isNotEmpty => this != empty;
+
   Word copyWith({String? meaning, List<String>? example, String? customMeaning}) {
     return Word(
       id: id,
