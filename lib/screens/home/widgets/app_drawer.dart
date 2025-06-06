@@ -64,11 +64,118 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  void _deleteAccount() {
-    Get.snackbar(
-      'Action',
-      'Attempting to delete account (show confirmation first)!',
+  void _deleteAccount() async {
+    // Show confirmation dialog
+    final bool? confirm = await showDialog<bool>(
+      context: Get.context!,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Account'),
+          content: const Text(
+            'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently deleted.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+            TextButton(
+              child: Text(
+                'Delete',
+                style: TextStyle(color: AppColors.primaryError),
+              ),
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+          ],
+        );
+      },
     );
+
+    if (confirm != true) return;
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        Get.snackbar(
+          'Error',
+          'No user found. Please try logging in again.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      // Show loading indicator
+      Get.dialog(
+        const Center(child: CircularProgressIndicator()),
+        barrierDismissible: false,
+      );
+
+      // Delete user data from Firestore
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .delete();
+      // Delete user_word_activity data from Firestore
+      await FirebaseFirestore.instance
+          .collection('user_word_activity')
+          .doc(user.uid)
+          .delete();
+
+      // Delete user authentication
+      await user.delete();
+
+      // Close loading indicator
+      Get.back();
+
+      // Show success message and navigate to login
+      Get.snackbar(
+        'Success',
+        'Your account has been deleted successfully.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+
+      // Navigate to login screen
+      Get.offAllNamed(Routes.login);
+    } on FirebaseAuthException catch (e) {
+      // Close loading indicator
+      Get.back();
+
+      String errorMessage;
+      switch (e.code) {
+        case 'requires-recent-login':
+          errorMessage = 'Please log in again before deleting your account.';
+          break;
+        case 'user-not-found':
+          errorMessage = 'No user found. Please try logging in again.';
+          break;
+        default:
+          errorMessage =
+              e.message ?? 'An error occurred while deleting your account.';
+      }
+
+      Get.snackbar(
+        'Error',
+        errorMessage,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      // Close loading indicator
+      Get.back();
+
+      Get.snackbar(
+        'Error',
+        'An unexpected error occurred. Please try again later.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
   }
 
   @override
