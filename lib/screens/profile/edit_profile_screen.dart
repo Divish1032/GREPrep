@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../constants/colors.dart';
-import '../../constants/string.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -78,7 +77,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         return;
       }
 
-      final userData = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final userData =
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .get();
 
       if (userData.exists) {
         setState(() {
@@ -88,7 +91,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         });
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error loading profile: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading profile: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -106,16 +111,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         return;
       }
 
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
-        'username': _usernameController.text.trim(),
-        'country': _selectedCountry,
-        'nativeLanguage': _selectedNativeLanguage,
-      });
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({
+            'username': _usernameController.text.trim(),
+            'country': _selectedCountry,
+            'nativeLanguage': _selectedNativeLanguage,
+          });
 
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated successfully')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully')),
+      );
       Get.back();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error updating profile: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error updating profile: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -130,7 +142,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         title: Text(
           'Edit Profile',
-          style: TextStyle(color: Get.isDarkMode ? Colors.white : AppColors.primary, fontWeight: FontWeight.w500),
+          style: TextStyle(
+            color: Get.isDarkMode ? Colors.white : AppColors.primary,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
       body:
@@ -147,38 +162,53 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Username Field
                         TextFormField(
                           controller: _usernameController,
-                          style: TextStyle(color: Get.isDarkMode ? Colors.white : Colors.black, fontSize: 15),
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
+                          ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.username,
-                            hintText: AppStrings.enterUsername,
+                            labelText: 'username'.tr,
+                            hintText: 'enter_username'.tr,
                             prefixIcon: Icon(
                               Icons.person_outline,
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : Colors.grey.shade50,
+                            fillColor:
+                                Get.isDarkMode
+                                    ? AppColors.bgDarkSecondary
+                                    : Colors.grey.shade50,
                             labelStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
                               fontSize: 15,
                             ),
                             hintStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
                               fontSize: 15,
                             ),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseEnterUsername;
+                              return 'please_enter_username'.tr;
                             }
                             if (value.length < 3) {
-                              return AppStrings.usernameMinLength;
+                              return 'username_min_length'.tr;
                             }
                             if (value.contains(' ')) {
-                              return AppStrings.usernameNoSpaces;
+                              return 'username_no_spaces'.tr;
                             }
                             return null;
                           },
@@ -188,13 +218,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Country Dropdown
                         DropdownButtonFormField<String>(
                           value: _selectedCountry,
-                          style: TextStyle(color: Get.isDarkMode ? Colors.white : Colors.black, fontSize: 15),
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
+                          ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.country,
-                            hintText: AppStrings.selectCountry,
+                            labelText: 'country'.tr,
+                            hintText: 'select_country'.tr,
                             prefixIcon: Icon(
                               Icons.location_on_outlined,
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.iconColor,
                               size: 20,
                             ),
                             border: OutlineInputBorder(
@@ -202,19 +238,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : Colors.grey.shade50,
+                            fillColor:
+                                Get.isDarkMode
+                                    ? AppColors.bgDarkSecondary
+                                    : Colors.grey.shade50,
                             labelStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
                               fontSize: 15,
                             ),
                             hintStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
                               fontSize: 15,
                             ),
                           ),
                           items:
                               _countries.map((String country) {
-                                return DropdownMenuItem<String>(value: country, child: Text(country));
+                                return DropdownMenuItem<String>(
+                                  value: country,
+                                  child: Text(country),
+                                );
                               }).toList(),
                           onChanged: (String? newValue) {
                             setState(() {
@@ -223,7 +271,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectCountry;
+                              return 'please_select_country'.tr;
                             }
                             return null;
                           },
@@ -233,13 +281,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Native Language Dropdown
                         DropdownButtonFormField<String>(
                           value: _selectedNativeLanguage,
-                          style: TextStyle(color: Get.isDarkMode ? Colors.white : Colors.black, fontSize: 15),
+                          style: TextStyle(
+                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
+                          ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.nativeLanguage,
-                            hintText: AppStrings.selectNativeLanguage,
+                            labelText: 'native_language'.tr,
+                            hintText: 'select_native_language'.tr,
                             prefixIcon: Icon(
                               Icons.language_outlined,
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.iconColor,
                               size: 20,
                             ),
                             border: OutlineInputBorder(
@@ -247,19 +301,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : Colors.grey.shade50,
+                            fillColor:
+                                Get.isDarkMode
+                                    ? AppColors.bgDarkSecondary
+                                    : Colors.grey.shade50,
                             labelStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
                               fontSize: 15,
                             ),
                             hintStyle: TextStyle(
-                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                              color:
+                                  Get.isDarkMode
+                                      ? Colors.grey[400]
+                                      : AppColors.textColor,
                               fontSize: 15,
                             ),
                           ),
                           items:
                               _languages.map((String language) {
-                                return DropdownMenuItem<String>(value: language, child: Text(language));
+                                return DropdownMenuItem<String>(
+                                  value: language,
+                                  child: Text(language),
+                                );
                               }).toList(),
                           onChanged: (String? newValue) {
                             setState(() {
@@ -268,7 +334,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectNativeLanguage;
+                              return 'please_select_native_language'.tr;
                             }
                             return null;
                           },
@@ -281,8 +347,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 48,
+                              vertical: 16,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             minimumSize: const Size(double.infinity, 50),
                           ),
                           child:
@@ -292,12 +363,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     width: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
                                     ),
                                   )
                                   : const Text(
                                     'Update Profile',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                         ),
                       ],

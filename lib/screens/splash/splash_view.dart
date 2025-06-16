@@ -4,7 +4,6 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:gre_prep/blocs/auth/auth_bloc.dart';
 import 'package:gre_prep/constants/colors.dart';
-import '../../constants/string.dart';
 import '../../routes/app_routes.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -48,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Text(
-                AppStrings.appName,
+                'app_name'.tr,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 60.0),

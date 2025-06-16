@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 
 import '../../blocs/auth/auth_bloc.dart';
 import '../../constants/colors.dart';
-import '../../constants/string.dart';
 import '../../routes/app_routes.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -37,7 +36,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
     context.read<AuthBloc>().add(
-      AuthSignInWithEmailPasswordRequested(email: _emailController.text.trim(), password: _passwordController.text),
+      AuthSignInWithEmailPasswordRequested(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      ),
     );
   }
 
@@ -73,13 +75,16 @@ class _LoginScreenState extends State<LoginScreen> {
               _isLoading = false;
               _isSocialSignInLoading = false;
             });
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
         child: Stack(
           children: [
             Scaffold(
-              backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
+              backgroundColor:
+                  Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
               body: SafeArea(
                 child: Center(
                   child: SingleChildScrollView(
@@ -88,25 +93,34 @@ class _LoginScreenState extends State<LoginScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Image.asset('assets/images/logo_transparent.png', height: size.height * 0.12),
+                        Image.asset(
+                          'assets/images/logo_transparent.png',
+                          height: size.height * 0.12,
+                        ),
                         SizedBox(height: size.height * 0.012),
                         Text(
                           'GRE Vocabulary\nFlashcards',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Get.isDarkMode ? Colors.white : AppColors.primary,
+                            color:
+                                Get.isDarkMode
+                                    ? Colors.white
+                                    : AppColors.primary,
                           ),
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(height: size.height * 0.06),
 
                         Text(
-                          AppStrings.loginTitle,
+                          'login_title'.tr,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Get.isDarkMode ? Colors.white : AppColors.textColor,
+                            color:
+                                Get.isDarkMode
+                                    ? Colors.white
+                                    : AppColors.textColor,
                           ),
                         ),
                         SizedBox(height: size.height * 0.01),
@@ -118,12 +132,21 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
-                                style: TextStyle(color: Get.isDarkMode ? Colors.white : Colors.black, fontSize: 15),
+                                style: TextStyle(
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.white
+                                          : Colors.black,
+                                  fontSize: 15,
+                                ),
                                 decoration: InputDecoration(
-                                  hintText: AppStrings.enterEmail,
+                                  hintText: 'enter_email'.tr,
                                   prefixIcon: Icon(
                                     Icons.email_outlined,
-                                    color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
+                                    color:
+                                        Get.isDarkMode
+                                            ? Colors.grey[400]
+                                            : AppColors.iconColor,
                                     size: 20,
                                   ),
                                   border: OutlineInputBorder(
@@ -131,18 +154,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                     borderSide: BorderSide.none,
                                   ),
                                   filled: true,
-                                  fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
+                                  fillColor:
+                                      Get.isDarkMode
+                                          ? AppColors.bgDarkSecondary
+                                          : AppColors.primaryLightGrey,
                                   hintStyle: TextStyle(
-                                    color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                                    color:
+                                        Get.isDarkMode
+                                            ? Colors.grey[400]
+                                            : AppColors.textColor,
                                     fontSize: 15,
                                   ),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return AppStrings.pleaseEnterEmail;
+                                    return 'please_enter_email'.tr;
                                   }
                                   if (!value.contains('@')) {
-                                    return AppStrings.pleaseEnterValidEmail;
+                                    return 'please_enter_valid_email'.tr;
                                   }
                                   return null;
                                 },
@@ -155,23 +184,38 @@ class _LoginScreenState extends State<LoginScreen> {
                                 obscureText: !_isPasswordVisible,
                                 keyboardType: TextInputType.text,
                                 textInputAction: TextInputAction.done,
-                                style: TextStyle(color: Get.isDarkMode ? Colors.white : Colors.black, fontSize: 15),
+                                style: TextStyle(
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.white
+                                          : Colors.black,
+                                  fontSize: 15,
+                                ),
                                 decoration: InputDecoration(
-                                  hintText: AppStrings.enterPassword,
+                                  hintText: 'enter_password'.tr,
                                   prefixIcon: Icon(
                                     Icons.lock_outline,
-                                    color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
+                                    color:
+                                        Get.isDarkMode
+                                            ? Colors.grey[400]
+                                            : AppColors.iconColor,
                                     size: 20,
                                   ),
                                   suffixIcon: IconButton(
                                     icon: Icon(
-                                      _isPasswordVisible ? Icons.visibility_off : Icons.visibility,
-                                      color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
+                                      _isPasswordVisible
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                      color:
+                                          Get.isDarkMode
+                                              ? Colors.grey[400]
+                                              : AppColors.iconColor,
                                       size: 20,
                                     ),
                                     onPressed: () {
                                       setState(() {
-                                        _isPasswordVisible = !_isPasswordVisible;
+                                        _isPasswordVisible =
+                                            !_isPasswordVisible;
                                       });
                                     },
                                   ),
@@ -180,33 +224,47 @@ class _LoginScreenState extends State<LoginScreen> {
                                     borderSide: BorderSide.none,
                                   ),
                                   filled: true,
-                                  fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
+                                  fillColor:
+                                      Get.isDarkMode
+                                          ? AppColors.bgDarkSecondary
+                                          : AppColors.primaryLightGrey,
                                   hintStyle: TextStyle(
-                                    color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                                    color:
+                                        Get.isDarkMode
+                                            ? Colors.grey[400]
+                                            : AppColors.textColor,
                                     fontSize: 15,
                                   ),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return AppStrings.pleaseEnterPassword;
+                                    return 'please_enter_password'.tr;
                                   }
                                   if (value.length < 6) {
-                                    return AppStrings.passwordMinLength;
+                                    return 'password_min_length'.tr;
                                   }
                                   return null;
                                 },
-                                onFieldSubmitted: (val) => _isLoading ? null : _signInWithEmailPassword(),
+                                onFieldSubmitted:
+                                    (val) =>
+                                        _isLoading
+                                            ? null
+                                            : _signInWithEmailPassword(),
                               ),
                               SizedBox(height: size.height * 0.01),
 
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: InkWell(
-                                  onTap: () => Get.toNamed(Routes.forgotPassword),
+                                  onTap:
+                                      () => Get.toNamed(Routes.forgotPassword),
                                   child: Text(
-                                    AppStrings.forgotPassword,
+                                    'forgot_password'.tr,
                                     style: TextStyle(
-                                      color: Get.isDarkMode ? Colors.white : AppColors.primary,
+                                      color:
+                                          Get.isDarkMode
+                                              ? Colors.white
+                                              : AppColors.primary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -216,12 +274,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
                               // Sign In Button
                               ElevatedButton(
-                                onPressed: _isLoading ? null : _signInWithEmailPassword,
+                                onPressed:
+                                    _isLoading
+                                        ? null
+                                        : _signInWithEmailPassword,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 48,
+                                    vertical: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                   minimumSize: const Size(double.infinity, 50),
                                 ),
                                 child:
@@ -231,12 +297,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                           width: 20,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  Colors.white,
+                                                ),
                                           ),
                                         )
-                                        : const Text(
-                                          AppStrings.signIn,
-                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                        : Text(
+                                          'sign_in'.tr,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                               ),
                             ],
@@ -247,18 +319,37 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Or sign in with text
                         Row(
                           children: [
-                            Expanded(child: Divider(color: Get.isDarkMode ? Colors.grey[800] : AppColors.borderColor)),
+                            Expanded(
+                              child: Divider(
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.grey[800]
+                                        : AppColors.borderColor,
+                              ),
+                            ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               child: Text(
-                                AppStrings.orSignInWith,
+                                'or_sign_in_with'.tr,
                                 style: TextStyle(
-                                  color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
+                                  color:
+                                      Get.isDarkMode
+                                          ? Colors.grey[400]
+                                          : AppColors.textColor,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
-                            Expanded(child: Divider(color: Get.isDarkMode ? Colors.grey[800] : AppColors.borderColor)),
+                            Expanded(
+                              child: Divider(
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.grey[800]
+                                        : AppColors.borderColor,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -278,7 +369,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               // Apple
                               _SocialLoginButton(
                                 icon: FontAwesomeIcons.apple,
-                                color: Get.isDarkMode ? Colors.white : Colors.black,
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.white
+                                        : Colors.black,
                                 onPressed: _signInWithApple,
                               ),
                             ],
@@ -290,14 +384,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              AppStrings.dontHaveAccount,
-                              style: TextStyle(color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor),
+                              'dont_have_account'.tr,
+                              style: TextStyle(
+                                color:
+                                    Get.isDarkMode
+                                        ? Colors.grey[400]
+                                        : AppColors.textColor,
+                              ),
                             ),
                             InkWell(
                               onTap: () => Get.toNamed(Routes.signup),
-                              child: const Text(
-                                AppStrings.signUp,
-                                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                              child: Text(
+                                'sign_up'.tr,
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -312,7 +414,9 @@ class _LoginScreenState extends State<LoginScreen> {
               Container(
                 color: Colors.black54,
                 child: const Center(
-                  child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
                 ),
               ),
           ],
@@ -327,7 +431,11 @@ class _SocialLoginButton extends StatelessWidget {
   final Color color;
   final VoidCallback onPressed;
 
-  const _SocialLoginButton({required this.icon, required this.color, required this.onPressed});
+  const _SocialLoginButton({
+    required this.icon,
+    required this.color,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +447,9 @@ class _SocialLoginButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            border: Border.all(color: Get.isDarkMode ? Colors.grey[800]! : AppColors.borderColor),
+            border: Border.all(
+              color: Get.isDarkMode ? Colors.grey[800]! : AppColors.borderColor,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           child: FaIcon(icon, color: color, size: 24),
