@@ -22,14 +22,14 @@ class FlashcardMeaningTile extends StatelessWidget {
         if (text.isNotEmpty)
           Text(
             text,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 14),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 16),
           )
         else
           ListView.builder(
             itemBuilder: (_, index) {
               return Text(
                 '${index + 1}. ${listTexts[index]}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 14),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 16),
               );
             },
             padding: EdgeInsets.zero,

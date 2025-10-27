@@ -13,22 +13,40 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthService _authService;
   User? _user; // Keep track of the user
 
-  AuthBloc({required AuthService authService}) : _authService = authService, super(AuthInitial()) {
+  AuthBloc({required AuthService authService})
+    : _authService = authService,
+      super(AuthInitial()) {
     // Initial state can be AuthInitial or Unauthenticated
     on<AuthInitializeRequested>(_onInitializeRequested);
-    on<AuthSignInWithEmailPasswordRequested>(_onSignInWithEmailPasswordRequested);
-    on<AuthSignUpWithEmailPasswordRequested>(_onSignUpWithEmailPasswordRequested);
+    on<AuthSignInWithEmailPasswordRequested>(
+      _onSignInWithEmailPasswordRequested,
+    );
+    on<AuthSignUpWithEmailPasswordRequested>(
+      _onSignUpWithEmailPasswordRequested,
+    );
     on<AuthSignInWithGoogleRequested>(_onSignInWithGoogleRequested);
     on<AuthSignInWithAppleRequested>(_onSignInWithAppleRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
     on<AuthDeleteAccountRequested>(_onAuthDeleteAccountRequested);
-    on<_AuthUserChanged>(_onAuthUserChanged); // Internal event for auth state changes
+    on<_AuthUserChanged>(
+      _onAuthUserChanged,
+    ); // Internal event for auth state changes
 
     // Listen to auth state changes from the service
     _authService.authStateChanges.listen((user) {
       add(_AuthUserChanged(user));
     });
   }
+
+  void _onInitializeRequested(
+    AuthInitializeRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    _user = _authService.currentUser;
+    if (_user != null) {
+      final isProfileComplete = await _authService.isProfileComplete(
+        _user!.uid,
+      );
 
   void _onInitializeRequested(AuthInitializeRequested event, Emitter<AuthState> emit) async {
     _user = _authService.currentUser;
