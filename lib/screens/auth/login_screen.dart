@@ -91,13 +91,27 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: EdgeInsets.all(size.width * 0.04),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Image.asset(
-                          'assets/images/gre_vibe.png',
+                          'assets/images/logo_transparent.png',
                           height: size.height * 0.12,
                         ),
+                        SizedBox(height: size.height * 0.012),
+                        Text(
+                          'GRE Vocabulary\nFlashcards',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color:
+                                Get.isDarkMode
+                                    ? Colors.white
+                                    : AppColors.primary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                         SizedBox(height: size.height * 0.06),
+
                         Text(
                           'login_title'.tr,
                           style: TextStyle(
@@ -108,13 +122,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? Colors.white
                                     : AppColors.textColor,
                           ),
-                          textAlign: TextAlign.center,
                         ),
                         SizedBox(height: size.height * 0.01),
                         Form(
                           key: _formKey,
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               TextFormField(
                                 controller: _emailController,

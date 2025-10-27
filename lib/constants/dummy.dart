@@ -1,13 +1,3 @@
-import '../models/last_session.dart';
-
-final lastDummySession = LastSession(
-  deckId: '1',
-  deckName: 'GRE SET 3',
-  currentIndex: 3,
-  totalWords: 20,
-  lastStudied: DateTime(2025, 4, 18),
-);
-
 const List<String> allWords = [
   'abound',
   'amorphous',

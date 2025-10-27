@@ -17,27 +17,19 @@ class FlashcardMeaningTile extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 15),
         ),
         if (text.isNotEmpty)
           Text(
             text,
-<<<<<<< Updated upstream
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 16),
-=======
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 18),
->>>>>>> Stashed changes
           )
         else
           ListView.builder(
             itemBuilder: (_, index) {
               return Text(
                 '${index + 1}. ${listTexts[index]}',
-<<<<<<< Updated upstream
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 16),
-=======
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, fontSize: 18),
->>>>>>> Stashed changes
               );
             },
             padding: EdgeInsets.zero,

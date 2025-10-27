@@ -1,145 +1,110 @@
-import 'dart:math';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 
+import '../../../blocs/app/app_bloc.dart';
 import '../../../constants/colors.dart';
-import '../../../constants/dummy.dart';
 import '../../../models/last_session.dart';
+import '../../../routes/app_routes.dart';
+import '../../../utils/app_utility.dart';
 import '../../../widgets/custom_button.dart';
 
-/// A card showing “Resume Your Learning” with progress and a Continue button.
 class ResumeLearningCard extends StatelessWidget {
-  final LastSession session;
-  final VoidCallback onResume;
-
-  const ResumeLearningCard({super.key, required this.session, required this.onResume});
-
-  // Function to shuffle, group words, and save to Firestore
-  Future<void> createAndSaveWordDecks({int deckSize = 48}) async {
-    final random = Random();
-    List<String> shuffledWords = List.from(allWords); // Create a mutable copy
-    shuffledWords.shuffle(random);
-
-    List<List<String>> decks = [];
-    for (int i = 0; i < shuffledWords.length; i += deckSize) {
-      int end = (i + deckSize < shuffledWords.length) ? i + deckSize : shuffledWords.length;
-      if (i < end) {
-        decks.add(shuffledWords.sublist(i, end));
-      }
-    }
-
-    FirebaseFirestore firestore = FirebaseFirestore.instance;
-    final decksCollectionDocument = firestore.collection('config').doc('gre_word_decks');
-
-    Map<String, dynamic> greWordDecksData = {};
-
-    for (int i = 0; i < decks.length; i++) {
-      List<String> deck = decks[i];
-      List<Map<String, dynamic>> wordsDeck =
-          deck.map((a) {
-            String wordId = firestore.collection('config').doc('gre_word_decks').collection('words').doc().id;
-            return {'id': wordId, 'word': a};
-          }).toList();
-      final deckDocRef = decksCollectionDocument.collection('decks').doc();
-
-      // Structure the data within the document
-      Map<String, dynamic> deckData = {
-        'deckId': deckDocRef.id,
-        'sequenceOrder': i + 1,
-        'deckName': 'GRE SET ${i + 1}',
-        'words': wordsDeck,
-        'wordCount': deck.length,
-        'createdAt': FieldValue.serverTimestamp(),
-      };
-
-      greWordDecksData.putIfAbsent(deckData['deckName'], () => deckData);
-    }
-
-    // Commit the batch write
-    try {
-      await decksCollectionDocument.set(greWordDecksData);
-      print("Successfully saved ${decks.length} decks to Firestore.");
-    } catch (e) {
-      print("Error saving decks to Firestore: $e");
-    }
-  }
+  const ResumeLearningCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final progress = session.currentIndex / session.totalWords;
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 4,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor,
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12)),
-            ),
-            padding: EdgeInsets.all(10),
-            child: Row(
-              children: [
-                Text('🔥 5‑Day Streak', style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite)),
-                Spacer(),
-                Text('Know More', style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite)),
-                SizedBox(width: 8),
-                Icon(FontAwesomeIcons.arrowRight, color: AppColors.primaryWhite, size: 16),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Resume Your Practice', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(session.deckName, style: Theme.of(context).textTheme.titleLarge),
-                    Text(
-                      'Last: ${TimeOfDay.fromDateTime(session.lastStudied).format(context)}',
-                      style: context.textTheme.labelSmall,
+    return BlocBuilder<AppBloc, AppState>(
+      builder: (context, state) {
+        if (state.status == AppStateStatus.success && state.lastSession.isNotEmpty) {
+          LastSession session = state.lastSession;
+          final progress = session.viewed / session.totalWords;
+
+          return SliverToBoxAdapter(
+            child: Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              elevation: 4,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor,
+                      borderRadius: BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8)),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: progress),
-                  duration: const Duration(milliseconds: 800),
-                  builder: (context, value, _) {
-                    return LinearProgressIndicator(value: value);
-                  },
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${session.currentIndex} of ${session.totalWords} words',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: CustomButton(
-                    onPressed: () {
-                      onResume();
-                    },
-                    icon: Icon(Icons.play_arrow, color: AppColors.primaryWhite),
-                    text: 'Resume',
-                    textColor: AppColors.primaryWhite,
-                    backgroundColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.accent,
+                    padding: EdgeInsets.all(10),
+                    child: Row(
+                      children: [
+                        Text(
+                          '🔥 Resume Your Practice',
+                          style: context.textTheme.titleSmall?.copyWith(color: AppColors.primaryWhite),
+                        ),
+                        Spacer(),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              session.deckName,
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500, fontSize: 18),
+                            ),
+                            if (session.lastActivity != null)
+                              Text(
+                                'Last: ${AppUtility.timeAgo(session.lastActivity!)}',
+                                style: context.textTheme.labelSmall,
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: progress),
+                          duration: const Duration(milliseconds: 800),
+                          builder: (context, value, _) {
+                            return LinearProgressIndicator(
+                              value: value,
+                              color: Color(0xFFEFB805),
+                              backgroundColor: Colors.grey.shade100,
+                            );
+                          },
+                        ),
+
+                        const SizedBox(height: 4),
+                        Text(
+                          '${session.viewed} of ${session.totalWords} words viewed',
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: CustomButton(
+                            onPressed: () {
+                              Get.toNamed(Routes.flashcardsDeck, parameters: {'deckId': state.lastSession.deckId});
+                            },
+                            icon: Icon(Icons.play_arrow, color: AppColors.primaryWhite),
+                            text: 'Resume',
+                            textColor: AppColors.primaryWhite,
+                            backgroundColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.accent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          );
+        }
+        return const SliverToBoxAdapter(child: SizedBox());
+      },
     );
   }
 }
