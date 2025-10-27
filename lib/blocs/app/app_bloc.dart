@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:gre_prep/constants/dummy.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gre_prep/models/app_user_model.dart';
-import 'package:gre_prep/models/last_session.dart';
 
 import '../../models/app_word_activity_model.dart';
 import '../../models/deck_model.dart';
+import '../../models/last_session.dart';
 import '../../services/app_service.dart';
 
 part 'app_event.dart';
@@ -17,13 +16,12 @@ part 'app_state.dart';
 class AppBloc extends Bloc<AppEvent, AppState> {
   final AppService _service;
   StreamSubscription<AppUser>? appUserStreamSubscription;
-  StreamSubscription<Map<String, AppWordActivity>>? wordActivityStreamSubscription;
+  StreamSubscription<(Map<String, AppWordActivity>, LastSession)>? wordActivityStreamSubscription;
 
   String get userId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   AppBloc(this._service) : super(AppState()) {
     on<InitializeAppRequested>(_onInitializeAppRequested);
-    on<DeckFetchRequested>(_onDeckFetchRequested);
     on<UpdateAppState>(_onUpdateAppState);
     on<ListenDocumentUpdates>(_onListenDocumentUpdates);
   }
@@ -38,18 +36,20 @@ class AppBloc extends Bloc<AppEvent, AppState> {
     try {
       final response = await Future.wait([
         _service.fetchDecks(),
-        _service.fetchLastUserSessionData(userId),
         _service.fetchAppUserDocument(userId),
-        _service.fetchAppUserWordActivityDocument(userId),
+        _service.fetchAppConstants(),
       ]);
-      
+
+      final (wordActivity, lastSession) = await _service.fetchAppUserWordActivityDocument(userId);
+
       emit(
         state.copyWith(
           status: AppStateStatus.success,
           decks: response[0] as List<Deck>,
-          lastSession: response[1] as LastSession,
-          appUser: response[2] as AppUser,
-          wordActivity: response[3] as Map<String, AppWordActivity>,
+          appUser: response[1] as AppUser,
+          appConstants: response[2] as Map<String, dynamic>,
+          wordActivity: wordActivity,
+          lastSession: lastSession,
         ),
       );
       add(ListenDocumentUpdates());
@@ -68,27 +68,20 @@ class AppBloc extends Bloc<AppEvent, AppState> {
       add(UpdateAppState(appUser: appUser));
     });
 
-    wordActivityStreamSubscription = _service.streamAppUserWordActivityDocument(userId).listen((activity) {
-      add(UpdateAppState(appWordActivity: activity));
+    wordActivityStreamSubscription = _service.streamAppUserWordActivityDocument(userId).listen((response) {
+      final (appWordActivity, lastSession) = response;
+      add(UpdateAppState(appWordActivity: appWordActivity, lastSession: lastSession));
     });
   }
 
   void _onUpdateAppState(UpdateAppState event, Emitter<AppState> emit) async {
-    emit(state.copyWith(
-      wordActivity: event.appWordActivity ?? state.wordActivity,
-      appUser: event.appUser ?? state.appUser,
-    ));
-  }
-
-  void _onDeckFetchRequested(DeckFetchRequested event, Emitter<AppState> emit) async {
-    emit(state.copyWith(status: AppStateStatus.loading));
-    try {
-      final decks = await _service.fetchDecks();
-      final lastSession = lastDummySession;
-      emit(state.copyWith(status: AppStateStatus.success, decks: decks, lastSession: lastSession));
-    } catch (e) {
-      emit(state.copyWith(status: AppStateStatus.error, errorMessage: e.toString()));
-    }
+    emit(
+      state.copyWith(
+        wordActivity: event.appWordActivity ?? state.wordActivity,
+        appUser: event.appUser ?? state.appUser,
+        lastSession: event.lastSession ?? state.lastSession,
+      ),
+    );
   }
 
   @override

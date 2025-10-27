@@ -1,10 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gre_prep/blocs/auth/auth_bloc.dart';
-import 'package:gre_prep/constants/string.dart';
 import 'package:gre_prep/constants/colors.dart';
+
 import '../../services/auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -33,9 +31,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await _authService.resetPassword(_emailController.text.trim());
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(AppStrings.passwordResetEmailSent)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('password_reset_email_sent'.tr)));
         Navigator.pop(context);
       }
     } on FirebaseAuthException catch (e) {
@@ -73,167 +71,153 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Size size = MediaQuery.of(context).size;
+
     return Scaffold(
       backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Get.isDarkMode ? Colors.white : AppColors.primary,
-          ),
-          onPressed: () => Get.back(),
-        ),
-      ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Logo
-                Image.asset('assets/images/logo.png', height: 60),
-                const SizedBox(height: 40),
-
-                // Title
-                Text(
-                  AppStrings.forgotPassword,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Get.isDarkMode ? Colors.white : AppColors.primary,
-                  ),
-                  textAlign: TextAlign.center,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(size.width * 0.04),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(height: size.height * 0.04),
+              Image.asset(
+                'assets/images/logo_transparent.png',
+                height: size.height * 0.12,
+              ),
+              SizedBox(height: size.height * 0.04),
+              // Title
+              Text(
+                'forgot_password'.tr,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Get.isDarkMode ? Colors.white : AppColors.primary,
                 ),
-                const SizedBox(height: 16),
-
-                // Description
-                Text(
-                  AppStrings.forgotPasswordDescription,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color:
-                        Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
-                  ),
-                  textAlign: TextAlign.center,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'forgot_password_description'.tr,
+                style: TextStyle(
+                  fontSize: 16,
+                  color:
+                      Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
                 ),
-                const SizedBox(height: 40),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 40),
 
-                // Email Form
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      // Email Field
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        style: TextStyle(
-                          color: Get.isDarkMode ? Colors.white : Colors.black,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: AppStrings.email,
-                          hintText: AppStrings.enterEmail,
-                          prefixIcon: Icon(
-                            Icons.email_outlined,
-                            color:
-                                Get.isDarkMode
-                                    ? Colors.grey[400]
-                                    : AppColors.iconColor,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                          filled: true,
-                          fillColor:
-                              Get.isDarkMode
-                                  ? AppColors.bgDarkSecondary
-                                  : AppColors.primaryLightGrey,
-                          labelStyle: TextStyle(
-                            color:
-                                Get.isDarkMode
-                                    ? Colors.grey[400]
-                                    : AppColors.textColor,
-                          ),
-                          hintStyle: TextStyle(
-                            color:
-                                Get.isDarkMode
-                                    ? Colors.grey[400]
-                                    : AppColors.textColor,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return AppStrings.pleaseEnterEmail;
-                          }
-                          if (!value.contains('@')) {
-                            return AppStrings.pleaseEnterValidEmail;
-                          }
-                          return null;
-                        },
+              // Email Form
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    // Email Field
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      style: TextStyle(
+                        color: Get.isDarkMode ? Colors.white : Colors.black,
                       ),
-                      const SizedBox(height: 24),
-
-                      // Send Reset Link Button
-                      ElevatedButton(
-                        onPressed: _isLoading ? null : _resetPassword,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 48,
-                            vertical: 16,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          minimumSize: const Size(double.infinity, 50),
+                      decoration: InputDecoration(
+                        labelText: 'email'.tr,
+                        hintText: 'enter_email'.tr,
+                        prefixIcon: Icon(
+                          Icons.email_outlined,
+                          color:
+                              Get.isDarkMode
+                                  ? Colors.grey[400]
+                                  : AppColors.iconColor,
                         ),
-                        child:
-                            _isLoading
-                                ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                                : const Text(
-                                  AppStrings.sendResetLink,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        filled: true,
+                        fillColor:
+                            Get.isDarkMode
+                                ? AppColors.bgDarkSecondary
+                                : AppColors.primaryLightGrey,
+                        labelStyle: TextStyle(
+                          color:
+                              Get.isDarkMode
+                                  ? Colors.grey[400]
+                                  : AppColors.textColor,
+                        ),
+                        hintStyle: TextStyle(
+                          color:
+                              Get.isDarkMode
+                                  ? Colors.grey[400]
+                                  : AppColors.textColor,
+                        ),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'please_enter_email'.tr;
+                        }
+                        if (!value.contains('@')) {
+                          return 'please_enter_valid_email'.tr;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Send Reset Link Button
+                    ElevatedButton(
+                      onPressed: _isLoading ? null : _resetPassword,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 48,
+                          vertical: 16,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        minimumSize: const Size(double.infinity, 50),
+                      ),
+                      child:
+                          _isLoading
+                              ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
                                   ),
                                 ),
-                      ),
-                      const SizedBox(height: 16),
+                              )
+                              : Text(
+                                'send_reset_link'.tr,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                    ),
+                    const SizedBox(height: 16),
 
-                      // Back to Login Button
-                      TextButton(
-                        onPressed: () => Get.back(),
-                        child: Text(
-                          AppStrings.backToLogin,
-                          style: TextStyle(
-                            color:
-                                Get.isDarkMode
-                                    ? Colors.white
-                                    : AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
+                    // Back to Login Button
+                    TextButton(
+                      onPressed: () => Get.back(),
+                      child: Text(
+                        'back_to_login'.tr,
+                        style: TextStyle(
+                          color:
+                              Get.isDarkMode ? Colors.white : AppColors.primary,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

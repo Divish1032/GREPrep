@@ -15,6 +15,7 @@ class AppColors {
   static const primaryError = Color(0xFFFF5050);
   static const primaryTransparent = Color(0x00ffffff);
   static const primaryBoxShadow = Color(0xFFEEEEEE);
+  static const resumeCardBackgroundColor = Color(0xFFEFB805);
 
   final List<Color> deckBackgroundColors = [
     Color(0xFFBBDEFB), // Light Blue

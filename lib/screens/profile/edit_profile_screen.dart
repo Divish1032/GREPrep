@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../constants/string.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
 import '../../constants/colors.dart';
-import '../../routes/app_routes.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -141,18 +140,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Get.isDarkMode ? Colors.white : AppColors.primary,
-          ),
-          onPressed: () => Get.back(),
-        ),
         title: Text(
           'Edit Profile',
           style: TextStyle(
             color: Get.isDarkMode ? Colors.white : AppColors.primary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -172,10 +164,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           controller: _usernameController,
                           style: TextStyle(
                             color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
                           ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.username,
-                            hintText: AppStrings.enterUsername,
+                            labelText: 'username'.tr,
+                            hintText: 'enter_username'.tr,
                             prefixIcon: Icon(
                               Icons.person_outline,
                               color:
@@ -191,29 +184,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             fillColor:
                                 Get.isDarkMode
                                     ? AppColors.bgDarkSecondary
-                                    : AppColors.primaryLightGrey,
+                                    : Colors.grey.shade50,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseEnterUsername;
+                              return 'please_enter_username'.tr;
                             }
                             if (value.length < 3) {
-                              return AppStrings.usernameMinLength;
+                              return 'username_min_length'.tr;
                             }
                             if (value.contains(' ')) {
-                              return AppStrings.usernameNoSpaces;
+                              return 'username_no_spaces'.tr;
                             }
                             return null;
                           },
@@ -225,16 +220,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           value: _selectedCountry,
                           style: TextStyle(
                             color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
                           ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.country,
-                            hintText: AppStrings.selectCountry,
+                            labelText: 'country'.tr,
+                            hintText: 'select_country'.tr,
                             prefixIcon: Icon(
                               Icons.location_on_outlined,
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.iconColor,
+                              size: 20,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -244,18 +241,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             fillColor:
                                 Get.isDarkMode
                                     ? AppColors.bgDarkSecondary
-                                    : AppColors.primaryLightGrey,
+                                    : Colors.grey.shade50,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                           ),
                           items:
@@ -272,7 +271,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectCountry;
+                              return 'please_select_country'.tr;
                             }
                             return null;
                           },
@@ -284,16 +283,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           value: _selectedNativeLanguage,
                           style: TextStyle(
                             color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
                           ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.nativeLanguage,
-                            hintText: AppStrings.selectNativeLanguage,
+                            labelText: 'native_language'.tr,
+                            hintText: 'select_native_language'.tr,
                             prefixIcon: Icon(
                               Icons.language_outlined,
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.iconColor,
+                              size: 20,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -303,18 +304,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             fillColor:
                                 Get.isDarkMode
                                     ? AppColors.bgDarkSecondary
-                                    : AppColors.primaryLightGrey,
+                                    : Colors.grey.shade50,
                             labelStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                           ),
                           items:
@@ -331,7 +334,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectNativeLanguage;
+                              return 'please_select_native_language'.tr;
                             }
                             return null;
                           },

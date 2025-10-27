@@ -1,12 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../blocs/auth/auth_bloc.dart';
-import '../../routes/app_routes.dart';
-import '../../constants/string.dart';
 import '../../constants/colors.dart';
+import '../../routes/app_routes.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
   const ProfileCompletionScreen({super.key});
@@ -20,6 +20,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   String? _selectedCountry;
+
   // int? _selectedBirthYear;
   // String? _selectedGender;
   String? _selectedNativeLanguage;
@@ -89,14 +90,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       // Create user document
       await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
         'username': _usernameController.text.trim(),
-        'email': user.email,
         'country': _selectedCountry,
         'nativeLanguage': _selectedNativeLanguage,
         'isProfileCompleted': true,
-        'createdAt': FieldValue.serverTimestamp(),
       });
 
-      Get.offAllNamed('/home');
+      Get.offAllNamed(Routes.home);
     } catch (e) {
       ScaffoldMessenger.of(
         context,
@@ -112,60 +111,60 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is Unauthenticated) {
-          Get.offAllNamed(Routes.login);
-        }
+    Size size = MediaQuery.of(context).size;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        FocusScope.of(context).unfocus();
       },
-      child: Scaffold(
-        backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          // leading: IconButton(
-          //   icon: Icon(
-          //     Icons.arrow_back,
-          //     color: Get.isDarkMode ? Colors.white : AppColors.primary,
-          //   ),
-          //   onPressed: () => Get.back(),
-          // ),
-          actions: [
-            TextButton(
-              onPressed: _logout,
-              child: Text(
-                AppStrings.logout,
-                style: TextStyle(
-                  color: Get.isDarkMode ? Colors.white : AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: Center(
+      child: BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is Unauthenticated) {
+            Get.offAllNamed(Routes.login);
+          }
+        },
+        child: Scaffold(
+          backgroundColor:
+              Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
+
+          body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Logo
-                  Image.asset('assets/images/logo.png', height: 60),
-                  const SizedBox(height: 40),
-
-                  // Title
-                  Text(
-                    AppStrings.completeProfile,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Get.isDarkMode ? Colors.white : AppColors.primary,
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _logout,
+                      child: Text(
+                        'logout'.tr,
+                        style: TextStyle(
+                          color:
+                              Get.isDarkMode ? Colors.white : AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 40),
+                  // Logo
+                  Image.asset(
+                    'assets/images/logo_transparent.png',
+                    height: size.height * 0.12,
+                  ),
+                  SizedBox(height: size.height * 0.04),
+
+                  Text(
+                    'complete_profile'.tr,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color:
+                          Get.isDarkMode ? Colors.white : AppColors.textColor,
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.02),
 
                   // Profile Form
                   Form(
@@ -177,10 +176,13 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                           controller: _usernameController,
                           style: TextStyle(
                             color: Get.isDarkMode ? Colors.white : Colors.black,
+                            fontSize: 15,
                           ),
+                          textInputAction: TextInputAction.next,
+                          keyboardType: TextInputType.name,
+                          textCapitalization: TextCapitalization.words,
                           decoration: InputDecoration(
-                            labelText: AppStrings.username,
-                            hintText: AppStrings.enterUsername,
+                            hintText: 'enter_username'.tr,
                             prefixIcon: Icon(
                               Icons.person_outline,
                               color:
@@ -197,28 +199,23 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                                 Get.isDarkMode
                                     ? AppColors.bgDarkSecondary
                                     : AppColors.primaryLightGrey,
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.textColor,
-                            ),
                             hintStyle: TextStyle(
                               color:
                                   Get.isDarkMode
                                       ? Colors.grey[400]
                                       : AppColors.textColor,
+                              fontSize: 15,
                             ),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseEnterUsername;
+                              return 'please_enter_username'.tr;
                             }
                             if (value.length < 3) {
-                              return AppStrings.usernameMinLength;
+                              return 'username_min_length'.tr;
                             }
                             if (value.contains(' ')) {
-                              return AppStrings.usernameNoSpaces;
+                              return 'username_no_spaces'.tr;
                             }
                             return null;
                           },
@@ -229,11 +226,14 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         DropdownButtonFormField<String>(
                           value: _selectedCountry,
                           style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                            color:
+                                Get.isDarkMode
+                                    ? Colors.white
+                                    : AppColors.textColor,
+                            fontSize: 15,
                           ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.country,
-                            hintText: AppStrings.selectCountry,
+                            hintText: 'select_country'.tr,
                             prefixIcon: Icon(
                               Icons.location_on_outlined,
                               color:
@@ -250,18 +250,6 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                                 Get.isDarkMode
                                     ? AppColors.bgDarkSecondary
                                     : AppColors.primaryLightGrey,
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.textColor,
-                            ),
-                            hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.textColor,
-                            ),
                           ),
                           items:
                               _countries.map((String country) {
@@ -277,7 +265,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectCountry;
+                              return 'please_select_country'.tr;
                             }
                             return null;
                           },
@@ -408,11 +396,14 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         DropdownButtonFormField<String>(
                           value: _selectedNativeLanguage,
                           style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
+                            color:
+                                Get.isDarkMode
+                                    ? Colors.white
+                                    : AppColors.textColor,
+                            fontSize: 15,
                           ),
                           decoration: InputDecoration(
-                            labelText: AppStrings.nativeLanguage,
-                            hintText: AppStrings.selectNativeLanguage,
+                            hintText: 'select_native_language'.tr,
                             prefixIcon: Icon(
                               Icons.language_outlined,
                               color:
@@ -429,18 +420,6 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                                 Get.isDarkMode
                                     ? AppColors.bgDarkSecondary
                                     : AppColors.primaryLightGrey,
-                            labelStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.textColor,
-                            ),
-                            hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.textColor,
-                            ),
                           ),
                           items:
                               _languages.map((String language) {
@@ -456,7 +435,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return AppStrings.pleaseSelectNativeLanguage;
+                              return 'please_select_native_language'.tr;
                             }
                             return null;
                           },
@@ -490,9 +469,9 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                                       ),
                                     ),
                                   )
-                                  : const Text(
-                                    AppStrings.submit,
-                                    style: TextStyle(
+                                  : Text(
+                                    'submit'.tr,
+                                    style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),

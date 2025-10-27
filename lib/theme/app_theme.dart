@@ -15,6 +15,7 @@ class AppTheme {
       linearMinHeight: 8,
       borderRadius: BorderRadius.circular(12),
     ),
+    appBarTheme: AppBarTheme(iconTheme: IconThemeData(color: AppColors.textColor)),
     listTileTheme: ListTileThemeData(textColor: AppColors.textColor, iconColor: AppColors.iconColor),
     textTheme: _baseLight.textTheme.apply(bodyColor: AppColors.textColor, displayColor: AppColors.textColor),
     colorScheme: ColorScheme.light(primary: AppColors.primary, secondary: AppColors.accent),

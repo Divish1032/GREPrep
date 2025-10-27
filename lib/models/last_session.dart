@@ -1,15 +1,46 @@
-class LastSession {
+import 'package:equatable/equatable.dart';
+
+class LastSession extends Equatable {
   final String deckId;
   final String deckName;
-  final int currentIndex; // 1-based index of the next word
+  final int viewed;
   final int totalWords;
-  final DateTime lastStudied;
+  final DateTime? lastActivity;
 
-  LastSession({
+  const LastSession({
     required this.deckId,
     required this.deckName,
-    required this.currentIndex,
-    required this.totalWords,
-    required this.lastStudied,
+    this.viewed = 0,
+    this.totalWords = 0,
+    this.lastActivity,
   });
+
+  @override
+  List<Object?> get props => [deckId, deckName, viewed, totalWords, lastActivity];
+
+  static const empty = LastSession(deckId: '', deckName: '');
+
+  bool get isEmpty => this == empty;
+
+  bool get isNotEmpty => this != empty;
+
+  factory LastSession.fromMap(Map<String, dynamic> map) {
+    if (map.isEmpty) return empty;
+
+    String deckId = map['deckId'] ?? '';
+    String deckName = map['deckName'] ?? '';
+    int viewed = map['viewed'] ?? 0;
+    int totalWords = map['totalWords'] ?? 0;
+    DateTime? lastActivity = map['lastActivity']?.toDate();
+
+    if (deckId.isEmpty || deckName.isEmpty || totalWords == 0 || viewed == 0) return empty;
+
+    return LastSession(
+      deckId: deckId,
+      deckName: deckName,
+      viewed: viewed,
+      totalWords: totalWords,
+      lastActivity: lastActivity,
+    );
+  }
 }

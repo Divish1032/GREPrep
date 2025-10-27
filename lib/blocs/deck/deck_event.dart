@@ -11,17 +11,29 @@ class InitializeDeckRequested extends DeckEvent {
 }
 
 class MarkWorkAsKnownRequested extends DeckEvent {
-  final Word word;
+  final int reps;
 
-  MarkWorkAsKnownRequested(this.word);
+  MarkWorkAsKnownRequested(this.reps);
 }
 
 class MarkWorkAsNotKnownRequested extends DeckEvent {
-  final Word word;
+  MarkWorkAsNotKnownRequested();
+}
 
-  MarkWorkAsNotKnownRequested(this.word);
+class LastSessionDataUpdate extends DeckEvent {
+  final int viewed;
+  final bool resetLastSession;
+
+  LastSessionDataUpdate(this.viewed, {this.resetLastSession = false});
 }
 
 class ReorderDeckWithSRA extends DeckEvent {
-  ReorderDeckWithSRA();
+  final Word word;
+  final int reps;
+
+  ReorderDeckWithSRA({required this.reps, required this.word});
+}
+
+class ResetDeck extends DeckEvent {
+  ResetDeck();
 }

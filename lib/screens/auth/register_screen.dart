@@ -1,12 +1,13 @@
 import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+
 import '../../blocs/auth/auth_bloc.dart';
-import '../../routes/app_routes.dart';
-import '../../constants/string.dart';
 import '../../constants/colors.dart';
+import '../../routes/app_routes.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -57,56 +58,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is Authenticated) {
-          if (state.profileIncomplete) {
-            Get.offAllNamed(Routes.profileCompletion);
-          } else {
-            Get.offAllNamed(Routes.home);
-          }
-        } else if (state is AuthFailure) {
-          setState(() {
-            _isLoading = false;
-            _isSocialSignInLoading = false;
-          });
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
-        }
+    Size size = MediaQuery.of(context).size;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        FocusScope.of(context).unfocus();
       },
-      child: Stack(
-        children: [
-          Scaffold(
-            backgroundColor:
-                Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              leading: IconButton(
-                icon: Icon(
-                  Icons.arrow_back,
-                  color:
-                      Get.isDarkMode ? Colors.white : const Color(0xFF1A237E),
-                ),
-                onPressed: () => Get.back(),
-              ),
-            ),
-            body: SafeArea(
-              child: Center(
+      child: BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is Authenticated) {
+            if (state.profileIncomplete) {
+              Get.offAllNamed(Routes.profileCompletion);
+            } else {
+              Get.offAllNamed(Routes.home);
+            }
+          } else if (state is AuthFailure) {
+            setState(() {
+              _isLoading = false;
+              _isSocialSignInLoading = false;
+            });
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+          }
+        },
+        child: Stack(
+          children: [
+            Scaffold(
+              backgroundColor:
+                  Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
+              body: SafeArea(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24.0),
+                  padding: EdgeInsets.all(size.width * 0.04),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Logo
-                      Image.asset('assets/images/logo.png', height: 60),
-                      const SizedBox(height: 40),
-
-                      // Title
+                      Image.asset(
+                        'assets/images/logo_transparent.png',
+                        height: size.height * 0.12,
+                      ),
+                      SizedBox(height: size.height * 0.012),
                       Text(
-                        AppStrings.signupTitle,
+                        'GRE Vocabulary\nFlashcards',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -115,7 +110,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 40),
+                      SizedBox(height: size.height * 0.06),
+                      Text(
+                        'signup_title'.tr,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color:
+                              Get.isDarkMode
+                                  ? Colors.white
+                                  : AppColors.textColor,
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.01),
 
                       // Registration Form
                       Form(
@@ -126,21 +133,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextFormField(
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
                               style: TextStyle(
                                 color:
                                     Get.isDarkMode
                                         ? Colors.white
                                         : Colors.black,
+                                fontSize: 15,
                               ),
                               decoration: InputDecoration(
-                                labelText: AppStrings.email,
-                                hintText: AppStrings.enterEmail,
+                                hintText: 'enter_email'.tr,
                                 prefixIcon: Icon(
                                   Icons.email_outlined,
                                   color:
                                       Get.isDarkMode
                                           ? Colors.grey[400]
                                           : AppColors.iconColor,
+                                  size: 20,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -151,25 +160,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     Get.isDarkMode
                                         ? AppColors.bgDarkSecondary
                                         : AppColors.primaryLightGrey,
-                                labelStyle: TextStyle(
-                                  color:
-                                      Get.isDarkMode
-                                          ? Colors.grey[400]
-                                          : AppColors.textColor,
-                                ),
                                 hintStyle: TextStyle(
                                   color:
                                       Get.isDarkMode
                                           ? Colors.grey[400]
                                           : AppColors.textColor,
+                                  fontSize: 15,
                                 ),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return AppStrings.pleaseEnterEmail;
+                                  return 'please_enter_email'.tr;
                                 }
                                 if (!value.contains('@')) {
-                                  return AppStrings.pleaseEnterValidEmail;
+                                  return 'please_enter_valid_email'.tr;
                                 }
                                 return null;
                               },
@@ -180,21 +184,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextFormField(
                               controller: _passwordController,
                               obscureText: !_isPasswordVisible,
+                              textInputAction: TextInputAction.next,
+
                               style: TextStyle(
                                 color:
                                     Get.isDarkMode
                                         ? Colors.white
                                         : Colors.black,
+                                fontSize: 15,
                               ),
                               decoration: InputDecoration(
-                                labelText: AppStrings.password,
-                                hintText: AppStrings.enterPassword,
+                                hintText: 'enter_password'.tr,
                                 prefixIcon: Icon(
                                   Icons.lock_outline,
                                   color:
                                       Get.isDarkMode
                                           ? Colors.grey[400]
                                           : AppColors.iconColor,
+                                  size: 20,
                                 ),
                                 suffixIcon: IconButton(
                                   icon: Icon(
@@ -205,6 +212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         Get.isDarkMode
                                             ? Colors.grey[400]
                                             : AppColors.iconColor,
+                                    size: 20,
                                   ),
                                   onPressed: () {
                                     setState(() {
@@ -221,25 +229,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     Get.isDarkMode
                                         ? AppColors.bgDarkSecondary
                                         : AppColors.primaryLightGrey,
-                                labelStyle: TextStyle(
-                                  color:
-                                      Get.isDarkMode
-                                          ? Colors.grey[400]
-                                          : AppColors.textColor,
-                                ),
                                 hintStyle: TextStyle(
                                   color:
                                       Get.isDarkMode
                                           ? Colors.grey[400]
                                           : AppColors.textColor,
+                                  fontSize: 15,
                                 ),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return AppStrings.pleaseEnterPassword;
+                                  return 'please_enter_password'.tr;
                                 }
                                 if (value.length < 6) {
-                                  return AppStrings.passwordMinLength;
+                                  return 'password_min_length'.tr;
                                 }
                                 return null;
                               },
@@ -250,17 +253,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextFormField(
                               controller: _confirmPasswordController,
                               obscureText: !_isConfirmPasswordVisible,
+                              textInputAction: TextInputAction.done,
                               style: TextStyle(
                                 color:
                                     Get.isDarkMode
                                         ? Colors.white
                                         : Colors.black,
+                                fontSize: 15,
                               ),
                               decoration: InputDecoration(
-                                labelText: AppStrings.confirmPassword,
-                                hintText: AppStrings.confirmYourPassword,
+                                hintText: 'confirm_your_password'.tr,
                                 prefixIcon: Icon(
                                   Icons.lock_outline,
+                                  size: 20,
                                   color:
                                       Get.isDarkMode
                                           ? Colors.grey[400]
@@ -275,6 +280,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         Get.isDarkMode
                                             ? Colors.grey[400]
                                             : AppColors.iconColor,
+                                    size: 20,
                                   ),
                                   onPressed: () {
                                     setState(() {
@@ -292,25 +298,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     Get.isDarkMode
                                         ? AppColors.bgDarkSecondary
                                         : AppColors.primaryLightGrey,
-                                labelStyle: TextStyle(
-                                  color:
-                                      Get.isDarkMode
-                                          ? Colors.grey[400]
-                                          : AppColors.textColor,
-                                ),
                                 hintStyle: TextStyle(
                                   color:
                                       Get.isDarkMode
                                           ? Colors.grey[400]
                                           : AppColors.textColor,
+                                  fontSize: 15,
                                 ),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return AppStrings.pleaseConfirmPassword;
+                                  return 'please_confirm_password'.tr;
                                 }
                                 if (value != _passwordController.text) {
-                                  return AppStrings.passwordsDoNotMatch;
+                                  return 'passwords_do_not_match'.tr;
                                 }
                                 return null;
                               },
@@ -345,9 +346,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                               ),
                                         ),
                                       )
-                                      : const Text(
-                                        AppStrings.signUp,
-                                        style: TextStyle(
+                                      : Text(
+                                        'sign_up'.tr,
+                                        style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -372,7 +373,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              AppStrings.orSignUpWith,
+                              'or_sign_up_with'.tr,
                               style: TextStyle(
                                 color:
                                     Get.isDarkMode
@@ -416,14 +417,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ],
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: size.height * 0.032),
 
                       // Login Link
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            AppStrings.alreadyHaveAccount,
+                            'already_have_account'.tr,
                             style: TextStyle(
                               color:
                                   Get.isDarkMode
@@ -431,11 +432,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       : AppColors.textColor,
                             ),
                           ),
-                          TextButton(
-                            onPressed: () => Get.back(),
-                            child: const Text(
-                              AppStrings.signIn,
-                              style: TextStyle(
+                          InkWell(
+                            onTap: () => Get.back(),
+                            child: Text(
+                              'sign_in'.tr,
+                              style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -448,17 +449,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
             ),
-          ),
-          if (_isSocialSignInLoading)
-            Container(
-              color: Colors.black.withOpacity(0.5),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            if (_isSocialSignInLoading)
+              Container(
+                color: Colors.black.withOpacity(0.5),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -13,8 +13,7 @@ class AuthSignInWithEmailPasswordRequested extends AuthEvent {
   final String email;
   final String password;
 
-  const AuthSignInWithEmailPasswordRequested(
-      {required this.email, required this.password});
+  const AuthSignInWithEmailPasswordRequested({required this.email, required this.password});
 
   @override
   List<Object> get props => [email, password];
@@ -25,8 +24,7 @@ class AuthSignUpWithEmailPasswordRequested extends AuthEvent {
   final String password;
   // You might want to add other fields like name, etc.
 
-  const AuthSignUpWithEmailPasswordRequested(
-      {required this.email, required this.password});
+  const AuthSignUpWithEmailPasswordRequested({required this.email, required this.password});
 
   @override
   List<Object> get props => [email, password];
@@ -38,6 +36,8 @@ class AuthSignInWithAppleRequested extends AuthEvent {}
 
 class AuthSignOutRequested extends AuthEvent {}
 
+class AuthDeleteAccountRequested extends AuthEvent {}
+
 // Internal event to notify BLoC about auth state changes from the service
 class _AuthUserChanged extends AuthEvent {
   final User? user;
@@ -46,4 +46,3 @@ class _AuthUserChanged extends AuthEvent {
   @override
   List<Object?> get props => [user];
 }
-
