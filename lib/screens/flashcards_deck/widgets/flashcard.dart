@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:get/get.dart';
 import 'package:gre_prep/blocs/deck/deck_bloc.dart';
+import 'package:gre_prep/constants/colors.dart';
 import 'package:gre_prep/screens/flashcards_deck/widgets/flashcard_meaning_tile.dart';
 
 import '../../../blocs/app/app_bloc.dart';
@@ -117,10 +119,15 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                                       child: Container(
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(8),
-                                          color: Colors.white,
+                                          color: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.white,
                                         ),
                                         padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                                        child: Text(statusText, style: Theme.of(context).textTheme.titleSmall),
+                                        child: Text(
+                                          statusText,
+                                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                            color: Get.isDarkMode ? Colors.white : AppColors.textColor,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                 ],
@@ -139,7 +146,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                                   child: Container(
                                     padding: const EdgeInsets.all(16),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.white,
                                       borderRadius: BorderRadius.all(Radius.circular(20)),
                                     ),
                                     constraints: BoxConstraints(maxHeight: size.height * 0.47),

@@ -42,10 +42,10 @@ class DeckCard extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             color:
                 isDeckNew
-                    ? Color(0xFFD4D8E0)
+                    ? (Get.isDarkMode ? AppColors.deckNewDark : AppColors.deckNewLight)
                     : isDeckCompleted
-                    ? Color(0xfffac4c5)
-                    : Color(0xFFFAE9B9),
+                    ? (Get.isDarkMode ? AppColors.deckCompletedDark : AppColors.deckCompletedLight)
+                    : (Get.isDarkMode ? AppColors.deckInProgressDark : AppColors.deckInProgressLight),
             child: Column(
               children: [
                 Padding(
@@ -93,8 +93,9 @@ class DeckCard extends StatelessWidget {
                           builder: (context, value, _) {
                             return LinearProgressIndicator(
                               value: value,
-                              color: Color(0xFFEFB805),
-                              backgroundColor: Colors.grey.shade100,
+                              color: Get.isDarkMode ? AppColors.deckFooterInProgressDark : AppColors.deckFooterInProgress,
+                              backgroundColor:
+                                  Get.isDarkMode ? AppColors.progressBarTrackBackgroundDark : Colors.grey.shade100,
                             );
                           },
                         ),
@@ -106,10 +107,10 @@ class DeckCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color:
                         isDeckNew
-                            ? AppColors.accent
+                            ? (Get.isDarkMode ? AppColors.deckFooterNewDark : AppColors.deckFooterNew)
                             : isDeckCompleted
-                            ? Color(0xffec6b6e)
-                            : Color(0xFFEFB805),
+                            ? (Get.isDarkMode ? AppColors.deckFooterCompletedDark : AppColors.deckFooterCompleted)
+                            : (Get.isDarkMode ? AppColors.deckFooterInProgressDark : AppColors.deckFooterInProgress),
                     borderRadius: BorderRadius.only(bottomLeft: Radius.circular(8), bottomRight: Radius.circular(8)),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),

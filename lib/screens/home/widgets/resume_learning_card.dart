@@ -72,8 +72,9 @@ class ResumeLearningCard extends StatelessWidget {
                           builder: (context, value, _) {
                             return LinearProgressIndicator(
                               value: value,
-                              color: Color(0xFFEFB805),
-                              backgroundColor: Colors.grey.shade100,
+                              color: AppColors.resumeCardBackgroundColor,
+                              backgroundColor:
+                                  Get.isDarkMode ? AppColors.progressBarTrackBackgroundDark : Colors.grey.shade100,
                             );
                           },
                         ),

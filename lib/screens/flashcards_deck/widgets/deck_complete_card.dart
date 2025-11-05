@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:gre_prep/constants/colors.dart';
 import 'package:gre_prep/widgets/custom_button.dart';
 
 class DeckCompleteCard extends StatelessWidget {
@@ -46,7 +48,8 @@ class DeckCompleteCard extends StatelessWidget {
                 text: 'Reset Deck',
                 borderRadius: 16,
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                backgroundColor: Colors.white,
+                backgroundColor: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.white,
+                textColor: Get.isDarkMode ? Colors.white : AppColors.textColor,
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+import 'package:gre_prep/constants/colors.dart';
 import 'package:gre_prep/screens/flashcards_deck/widgets/deck_complete_card.dart';
 import 'package:gre_prep/widgets/error_screen.dart';
 
@@ -43,7 +44,7 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
 
             if (state.status == DeckStateStatus.error) {
               return Scaffold(
-                backgroundColor: Colors.white,
+                backgroundColor: Get.isDarkMode ? AppColors.bgDark : Colors.white,
                 body: ErrorScreen(
                   message: 'Failed to load deck. Please try again.',
                   onReload: () {
@@ -81,7 +82,7 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
             double progress = viewedWords.length / totalWordsCount;
 
             return Scaffold(
-              backgroundColor: Colors.white,
+              backgroundColor: Get.isDarkMode ? AppColors.bgDark : Colors.white,
               appBar: AppBar(
                 elevation: 0,
                 toolbarHeight: 70,
@@ -121,7 +122,11 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                               tween: Tween(begin: 0, end: progress),
                               duration: const Duration(milliseconds: 800),
                               builder: (context, value, _) {
-                                return LinearProgressIndicator(value: value, backgroundColor: Colors.grey[300]);
+                                return LinearProgressIndicator(
+                                  value: value,
+                                  backgroundColor:
+                                      Get.isDarkMode ? AppColors.progressBarTrackBackgroundDark : Colors.grey[300],
+                                );
                               },
                             ),
                           ),
@@ -144,7 +149,7 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.only(topLeft: Radius.circular(40), topRight: Radius.circular(40)),
-                          color: Colors.grey.shade200,
+                          color: Get.isDarkMode ? AppColors.bgDarkSecondary : Colors.grey.shade200,
                         ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: size.width * 0.04, vertical: size.height * 0.024),
