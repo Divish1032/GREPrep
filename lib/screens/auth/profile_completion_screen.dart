@@ -13,8 +13,7 @@ class ProfileCompletionScreen extends StatefulWidget {
   const ProfileCompletionScreen({super.key});
 
   @override
-  State<ProfileCompletionScreen> createState() =>
-      _ProfileCompletionScreenState();
+  State<ProfileCompletionScreen> createState() => _ProfileCompletionScreenState();
 }
 
 class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
@@ -79,9 +78,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       Get.offAllNamed(Routes.home);
     } catch (e) {
       final errorMessage = 'error_completing_profile'.tr;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$errorMessage: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$errorMessage: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -106,8 +103,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
           }
         },
         child: Scaffold(
-          backgroundColor:
-              Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
+          backgroundColor: Get.isDarkMode ? AppColors.bgDark : AppColors.bgLight,
 
           body: SafeArea(
             child: SingleChildScrollView(
@@ -123,18 +119,14 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                       child: Text(
                         'logout'.tr,
                         style: TextStyle(
-                          color:
-                              Get.isDarkMode ? Colors.white : AppColors.primary,
+                          color: Get.isDarkMode ? Colors.white : AppColors.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
                   // Logo
-                  Image.asset(
-                    'assets/images/logo_transparent.png',
-                    height: size.height * 0.12,
-                  ),
+                  Image.asset('assets/images/logo_transparent.png', height: size.height * 0.12),
                   SizedBox(height: size.height * 0.04),
 
                   Text(
@@ -142,8 +134,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color:
-                          Get.isDarkMode ? Colors.white : AppColors.textColor,
+                      color: Get.isDarkMode ? Colors.white : AppColors.textColor,
                     ),
                   ),
                   SizedBox(height: size.height * 0.02),
@@ -156,36 +147,25 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         // Username Field
                         TextFormField(
                           controller: _usernameController,
-                          style: TextStyle(
-                            color: Get.isDarkMode ? Colors.white : Colors.black,
-                            fontSize: 15,
-                          ),
+                          style: TextStyle(color: Get.isDarkMode ? Colors.white : Colors.black, fontSize: 15),
                           textInputAction: TextInputAction.next,
                           keyboardType: TextInputType.name,
+                          autofillHints: [AutofillHints.name],
                           textCapitalization: TextCapitalization.words,
                           decoration: InputDecoration(
                             hintText: 'enter_username'.tr,
                             prefixIcon: Icon(
                               Icons.person_outline,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.iconColor,
+                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? AppColors.bgDarkSecondary
-                                    : AppColors.primaryLightGrey,
+                            fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
                             hintStyle: TextStyle(
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.textColor,
+                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.textColor,
                               fontSize: 15,
                             ),
                           ),
@@ -196,9 +176,6 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             if (value.length < 3) {
                               return 'username_min_length'.tr;
                             }
-                            if (value.contains(' ')) {
-                              return 'username_no_spaces'.tr;
-                            }
                             return null;
                           },
                         ),
@@ -207,38 +184,23 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         // Country Dropdown
                         DropdownButtonFormField<String>(
                           value: _selectedCountry,
-                          style: TextStyle(
-                            color:
-                                Get.isDarkMode
-                                    ? Colors.white
-                                    : AppColors.textColor,
-                            fontSize: 15,
-                          ),
+                          style: TextStyle(color: Get.isDarkMode ? Colors.white : AppColors.textColor, fontSize: 15),
                           decoration: InputDecoration(
                             hintText: 'select_country'.tr,
                             prefixIcon: Icon(
                               Icons.location_on_outlined,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.iconColor,
+                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? AppColors.bgDarkSecondary
-                                    : AppColors.primaryLightGrey,
+                            fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
                           ),
                           items:
                               _countries.map((String country) {
-                                return DropdownMenuItem<String>(
-                                  value: country,
-                                  child: Text(country),
-                                );
+                                return DropdownMenuItem<String>(value: country, child: Text(country));
                               }).toList(),
                           onChanged: (String? newValue) {
                             setState(() {
@@ -377,38 +339,23 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                         // Native Language Dropdown
                         DropdownButtonFormField<String>(
                           value: _selectedNativeLanguage,
-                          style: TextStyle(
-                            color:
-                                Get.isDarkMode
-                                    ? Colors.white
-                                    : AppColors.textColor,
-                            fontSize: 15,
-                          ),
+                          style: TextStyle(color: Get.isDarkMode ? Colors.white : AppColors.textColor, fontSize: 15),
                           decoration: InputDecoration(
                             hintText: 'select_native_language'.tr,
                             prefixIcon: Icon(
                               Icons.language_outlined,
-                              color:
-                                  Get.isDarkMode
-                                      ? Colors.grey[400]
-                                      : AppColors.iconColor,
+                              color: Get.isDarkMode ? Colors.grey[400] : AppColors.iconColor,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
                             ),
                             filled: true,
-                            fillColor:
-                                Get.isDarkMode
-                                    ? AppColors.bgDarkSecondary
-                                    : AppColors.primaryLightGrey,
+                            fillColor: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
                           ),
                           items:
                               _languages.map((String language) {
-                                return DropdownMenuItem<String>(
-                                  value: language,
-                                  child: Text(language),
-                                );
+                                return DropdownMenuItem<String>(value: language, child: Text(language));
                               }).toList(),
                           onChanged: (String? newValue) {
                             setState(() {
@@ -430,13 +377,8 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 48,
-                              vertical: 16,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             minimumSize: const Size(double.infinity, 50),
                           ),
                           child:
@@ -446,17 +388,12 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                                     width: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
-                                      ),
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                                     ),
                                   )
                                   : Text(
                                     'submit'.tr,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                                   ),
                         ),
                       ],

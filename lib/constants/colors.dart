@@ -20,22 +20,22 @@ class AppColors {
   static const resumeCardBackgroundColor = Color(0xFFEFB805);
 
   // Deck card colors - light mode
-  static const deckNewLight = Color(0xFFD4D8E0);
+  static const deckNewLight = Color(0xFFE3F2FD); // Soft sky blue
   static const deckCompletedLight = Color(0xFFD4F1DD); // Soft mint green
   static const deckInProgressLight = Color(0xFFFAE9B9);
 
   // Deck card colors - dark mode (slightly muted versions)
-  static const deckNewDark = Color(0xFF4a4e56);
+  static const deckNewDark = Color(0xFF1E3A5F); // Deep blue
   static const deckCompletedDark = Color(0xFF3D5E42); // Muted forest green
   static const deckInProgressDark = Color(0xff6e5e3f);
 
   // Deck card footer colors - light mode
-  static const deckFooterNew = Color(0xFF646464);
+  static const deckFooterNew = Color(0xFF2196F3); // Vibrant blue
   static const deckFooterCompleted = Color(0xFF4CAF50); // Material green
   static const deckFooterInProgress = Color(0xFFEFB805);
 
   // Deck card footer colors - dark mode
-  static const deckFooterNewDark = Color(0xFF8a8a8a);
+  static const deckFooterNewDark = Color(0xFF64B5F6); // Bright blue for dark mode
   static const deckFooterCompletedDark = Color(0xFF66BB6A); // Brighter green for dark mode
   static const deckFooterInProgressDark = Color(0xFFffc61a);
 

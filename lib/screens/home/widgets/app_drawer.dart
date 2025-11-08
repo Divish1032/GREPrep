@@ -74,6 +74,9 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   void _logout(BuildContext context) {
+    // Capture the AuthBloc reference before showing the dialog
+    final authBloc = context.read<AuthBloc>();
+
     CustomDialog.show(
       context: context,
       icon: Icons.logout_rounded,
@@ -83,13 +86,17 @@ class _AppDrawerState extends State<AppDrawer> {
       confirmText: 'logout'.tr,
       isDangerous: false,
       onConfirm: () {
-        context.read<AuthBloc>().add(AuthSignOutRequested());
+        authBloc.add(AuthSignOutRequested());
+        // Navigate to login after logout
         Get.offAllNamed(Routes.login);
       },
     );
   }
 
   void _deleteAccount() {
+    // Capture the AuthBloc reference before showing the dialog
+    final authBloc = context.read<AuthBloc>();
+
     CustomDialog.show(
       context: context,
       icon: Icons.warning_rounded,
@@ -99,7 +106,8 @@ class _AppDrawerState extends State<AppDrawer> {
       confirmText: 'yes'.tr,
       isDangerous: true,
       onConfirm: () {
-        context.read<AuthBloc>().add(AuthDeleteAccountRequested());
+        authBloc.add(AuthDeleteAccountRequested());
+        // Note: Delete account handler already includes navigation in AuthBloc
       },
     );
   }
@@ -115,7 +123,7 @@ class _AppDrawerState extends State<AppDrawer> {
     Size size = MediaQuery.of(context).size;
 
     return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+      listener: (_, state) {
         if (state is Unauthenticated) {
           Get.offAllNamed(Routes.login);
         } else if (state is AuthFailure) {
@@ -123,12 +131,17 @@ class _AppDrawerState extends State<AppDrawer> {
         }
       },
       child: Drawer(
-        width: size.width * 0.86,
+        width: size.width * 0.8,
         child: ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[
             Container(
-              padding: EdgeInsets.only(left: 20, bottom: 20, right: 12, top: size.height * 0.12),
+              padding: EdgeInsets.only(
+                left: size.width * 0.04,
+                bottom: 20,
+                right: size.width * 0.04,
+                top: size.height * 0.12,
+              ),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 color: Get.isDarkMode ? AppColors.bgDarkSecondary : Theme.of(context).primaryColor,
@@ -170,6 +183,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: Icon(Get.isDarkMode ? FontAwesomeIcons.moon : FontAwesomeIcons.sun),
+              contentPadding: EdgeInsets.only(left: size.width * 0.04, right: size.width * 0.02),
               title: Text('enable_dark_mode'.tr),
               trailing: Transform.scale(
                 scale: 0.8,
@@ -185,6 +199,8 @@ class _AppDrawerState extends State<AppDrawer> {
             ListTile(
               leading: const Icon(FontAwesomeIcons.language),
               title: Text('settings_language'.tr),
+              contentPadding: EdgeInsets.only(left: size.width * 0.04, right: size.width * 0.02),
+
               trailing: Container(
                 decoration: BoxDecoration(
                   color: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
