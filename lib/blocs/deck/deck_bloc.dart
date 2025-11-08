@@ -65,7 +65,6 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
         );
 
         final List<Word> wordsWithMeaning = resultsPerBatch.expand((r) => r).toList();
-        print('total words with meaning - ${wordsWithMeaning.where((a) => a.meaning != null).length}');
         List<Word> deckOrderWords =
             deckOrderWordIds != null
                 ? deckOrderWordIds.map((a) {
@@ -140,6 +139,12 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
   /// Calculates the reinsert position for a word based on its repetition count
   /// Uses dynamic spacing that scales with current queue size for optimal learning
   int _calculateReinsertPosition(int reps, int currentQueueLength) {
+    // Edge case: if queue is empty or has only 1 card, put at end
+    // This prevents consecutive repetition of the last remaining word
+    if (currentQueueLength <= 1) {
+      return currentQueueLength;
+    }
+
     int rawPosition;
 
     if (reps == 0) {
@@ -153,9 +158,13 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
     } else if (reps == 2) {
       // Second successful repeat: Medium interval (20% of queue)
       rawPosition = (currentQueueLength * _mediumRepeatPercent).round();
+      // Ensure minimum spacing of at least 1 card
+      rawPosition = rawPosition < 1 ? 1 : rawPosition;
     } else if (reps == 3) {
       // Third successful repeat: Long interval (50% of queue)
       rawPosition = (currentQueueLength * _longRepeatPercent).round();
+      // Ensure minimum spacing of at least 1 card
+      rawPosition = rawPosition < 1 ? 1 : rawPosition;
     } else {
       // Mastered (reps >= 4): Remove from queue
       return -1;
@@ -205,7 +214,9 @@ class DeckBloc extends Bloc<DeckEvent, DeckState> {
 
     // If there are words to review, prepend them to the front
     if (wordsToReview.isNotEmpty) {
-      log('Session gap detected: ${hoursSinceLastSession}h. Reviewing ${wordsToReview.length} partially-learned words.');
+      log(
+        'Session gap detected: ${hoursSinceLastSession}h. Reviewing ${wordsToReview.length} partially-learned words.',
+      );
       return [...wordsToReview, ...remainingWords];
     }
 

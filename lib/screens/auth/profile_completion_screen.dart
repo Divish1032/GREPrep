@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../blocs/auth/auth_bloc.dart';
 import '../../constants/colors.dart';
+import '../../constants/profile_constants.dart';
 import '../../routes/app_routes.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
@@ -26,48 +27,11 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   String? _selectedNativeLanguage;
   bool _isLoading = false;
 
-  // final List<String> _genders = [
-  //   AppStrings.male,
-  //   AppStrings.female,
-  //   AppStrings.preferNotToSay,
-  // ];
-  final List<String> _languages = [
-    'English',
-    'Spanish',
-    'French',
-    'German',
-    'Chinese',
-    'Japanese',
-    'Korean',
-    'Hindi',
-    'Arabic',
-    'Russian',
-    'Portuguese',
-    'Italian',
-    'Dutch',
-    'Turkish',
-    'Other',
-  ];
+  // Get translated language list
+  List<String> get _languages => ProfileConstants.languageKeys.map((key) => key.tr).toList();
 
-  // List of countries - you might want to use a package for a complete list
-  final List<String> _countries = [
-    'United States',
-    'United Kingdom',
-    'Canada',
-    'Australia',
-    'India',
-    'China',
-    'Japan',
-    'Germany',
-    'France',
-    'Spain',
-    'Italy',
-    'Brazil',
-    'Mexico',
-    'Russia',
-    'South Korea',
-    'Other',
-  ];
+  // Get translated country list
+  List<String> get _countries => ProfileConstants.countryKeys.map((key) => key.tr).toList();
 
   @override
   void dispose() {
@@ -87,19 +51,37 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
         return;
       }
 
-      // Create user document
+      // Convert translated values back to translation keys for Firestore
+      String? countryKey;
+      if (_selectedCountry != null) {
+        final countryIndex = _countries.indexOf(_selectedCountry!);
+        if (countryIndex != -1) {
+          countryKey = ProfileConstants.countryKeys[countryIndex];
+        }
+      }
+
+      String? languageKey;
+      if (_selectedNativeLanguage != null) {
+        final languageIndex = _languages.indexOf(_selectedNativeLanguage!);
+        if (languageIndex != -1) {
+          languageKey = ProfileConstants.languageKeys[languageIndex];
+        }
+      }
+
+      // Create user document with translation keys (English keys stored in Firestore)
       await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
         'username': _usernameController.text.trim(),
-        'country': _selectedCountry,
-        'nativeLanguage': _selectedNativeLanguage,
+        'country': countryKey,
+        'nativeLanguage': languageKey,
         'isProfileCompleted': true,
       });
 
       Get.offAllNamed(Routes.home);
     } catch (e) {
+      final errorMessage = 'error_completing_profile'.tr;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error completing profile: $e')));
+      ).showSnackBar(SnackBar(content: Text('$errorMessage: $e')));
     } finally {
       setState(() => _isLoading = false);
     }

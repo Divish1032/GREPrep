@@ -13,8 +13,10 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../blocs/app/app_bloc.dart';
+import '../../../localization/app_translations.dart';
 import '../../../localization/locale_service.dart';
 import '../../../theme/theme_service.dart';
+import '../../../widgets/custom_dialog.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -72,52 +74,38 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   void _logout(BuildContext context) {
-    showDialog(
+    CustomDialog.show(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Logout'),
-          content: const Text('Are you sure you want to logout?'),
-          actions: <Widget>[
-            TextButton(child: const Text('Cancel'), onPressed: () => Navigator.of(context).pop()),
-            TextButton(
-              child: const Text('Logout'),
-              onPressed: () {
-                Navigator.of(context).pop(); // Close dialog
-                context.read<AuthBloc>().add(AuthSignOutRequested());
-                Get.offAllNamed(Routes.login); // Navigate to login screen
-              },
-            ),
-          ],
-        );
+      icon: Icons.logout_rounded,
+      iconColor: Colors.orange,
+      title: 'logout_confirm_title'.tr,
+      message: 'logout_confirm_message'.tr,
+      confirmText: 'logout'.tr,
+      isDangerous: false,
+      onConfirm: () {
+        context.read<AuthBloc>().add(AuthSignOutRequested());
+        Get.offAllNamed(Routes.login);
       },
     );
   }
 
   void _deleteAccount() {
-    showDialog(
+    CustomDialog.show(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Confirm'),
-          content: const Text('Are you sure you want to delete your account?'),
-          actions: <Widget>[
-            TextButton(child: const Text('Cancel'), onPressed: () => Navigator.of(context).pop()),
-            TextButton(
-              child: const Text('Yes'),
-              onPressed: () {
-                Navigator.of(context).pop(); // Close dialog
-                context.read<AuthBloc>().add(AuthDeleteAccountRequested());
-              },
-            ),
-          ],
-        );
+      icon: Icons.warning_rounded,
+      iconColor: Colors.red,
+      title: 'delete_account_confirm_title'.tr,
+      message: 'delete_account_confirm_message'.tr,
+      confirmText: 'yes'.tr,
+      isDangerous: true,
+      onConfirm: () {
+        context.read<AuthBloc>().add(AuthDeleteAccountRequested());
       },
     );
   }
 
   void _shareApp() {
-    final shareText = "Check out this awesome GRE flashcard app: https://www.google.com";
+    final shareText = "share_app_text".tr;
     SharePlus.instance.share(ShareParams(text: shareText));
   }
 
@@ -135,6 +123,7 @@ class _AppDrawerState extends State<AppDrawer> {
         }
       },
       child: Drawer(
+        width: size.width * 0.86,
         child: ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[
@@ -171,7 +160,7 @@ class _AppDrawerState extends State<AppDrawer> {
                         child: IconButton(
                           icon: Icon(FontAwesomeIcons.userPen, color: AppColors.primaryWhite),
                           onPressed: _editProfile,
-                          tooltip: 'Edit Profile',
+                          tooltip: 'edit_profile'.tr,
                         ),
                       ),
                     ],
@@ -181,7 +170,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: Icon(Get.isDarkMode ? FontAwesomeIcons.moon : FontAwesomeIcons.sun),
-              title: const Text('Enable dark mode'),
+              title: Text('enable_dark_mode'.tr),
               trailing: Transform.scale(
                 scale: 0.8,
                 child: Switch.adaptive(
@@ -193,45 +182,34 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
               ),
             ),
-            // ListTile(
-            //   leading: Icon(FontAwesomeIcons.language),
-            //   title: const Text('Language'),
-            //   trailing: Container(
-            //     decoration: BoxDecoration(
-            //       color: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
-            //       borderRadius: BorderRadius.circular(20),
-            //     ),
-            //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            //     child: DropdownButton<Locale>(
-            //       value: _selectedLocale,
-            //       underline: const SizedBox(),
-            //       onChanged: _onLocaleChanged,
-            //       padding: EdgeInsets.zero,
-            //       isDense: true,
-            //       items: List.generate(
-            //         AppTranslations.locales.length,
-            //         (i) => DropdownMenuItem(
-            //           value: AppTranslations.locales[i],
-            //           child: Row(
-            //             children: [
-            //               CountryFlag.fromLanguageCode(
-            //                 AppTranslations.locales[i].languageCode,
-            //                 width: 18,
-            //                 height: 18,
-            //                 shape: const Circle(),
-            //               ),
-            //               const SizedBox(width: 6),
-            //               Text(AppTranslations.languageNames[i], style: context.textTheme.bodyMedium),
-            //             ],
-            //           ),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
-            // ),
+            ListTile(
+              leading: const Icon(FontAwesomeIcons.language),
+              title: Text('settings_language'.tr),
+              trailing: Container(
+                decoration: BoxDecoration(
+                  color: Get.isDarkMode ? AppColors.bgDarkSecondary : AppColors.primaryLightGrey,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: DropdownButton<Locale>(
+                  value: _selectedLocale,
+                  underline: const SizedBox(),
+                  onChanged: _onLocaleChanged,
+                  padding: EdgeInsets.zero,
+                  isDense: true,
+                  items: List.generate(
+                    AppTranslations.locales.length,
+                    (i) => DropdownMenuItem(
+                      value: AppTranslations.locales[i],
+                      child: Text(AppTranslations.languageNames[i], style: context.textTheme.bodyMedium),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             ListTile(
               leading: const Icon(FontAwesomeIcons.file),
-              title: const Text('Terms and Conditions'),
+              title: Text('terms_and_conditions'.tr),
               onTap: () {
                 _openTermsAndConditions();
                 Get.back();
@@ -239,7 +217,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: const Icon(FontAwesomeIcons.userShield),
-              title: const Text('Privacy Policy'),
+              title: Text('privacy_policy'.tr),
               onTap: () {
                 _openPrivacyPolicy();
                 Get.back();
@@ -247,7 +225,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: const Icon(FontAwesomeIcons.addressCard),
-              title: const Text('Contact Us'),
+              title: Text('contact_us'.tr),
               onTap: () {
                 Get.back();
                 _openContactUs();
@@ -255,7 +233,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: const Icon(FontAwesomeIcons.share),
-              title: const Text('Share App'),
+              title: Text('share_app'.tr),
               onTap: () {
                 Get.back();
                 _shareApp();
@@ -263,7 +241,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: const Icon(FontAwesomeIcons.rightFromBracket),
-              title: const Text('Logout'),
+              title: Text('logout'.tr),
               onTap: () {
                 Get.back(); // Close drawer first
                 _logout(context);
@@ -271,17 +249,14 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             ListTile(
               leading: Icon(FontAwesomeIcons.trashCan, color: AppColors.primaryError),
-              title: Text('Delete Account', style: TextStyle(color: AppColors.primaryError)),
+              title: Text('delete_account'.tr, style: TextStyle(color: AppColors.primaryError)),
               onTap: () {
                 Get.back();
                 _deleteAccount();
               },
             ),
             SizedBox(height: size.height * 0.21),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Text('Version 1.0.0', style: context.textTheme.bodyLarge),
-            ),
+            Padding(padding: const EdgeInsets.all(20.0), child: Text('version'.tr, style: context.textTheme.bodyLarge)),
             // SizedBox(height: size.height * 0.),
           ],
         ),

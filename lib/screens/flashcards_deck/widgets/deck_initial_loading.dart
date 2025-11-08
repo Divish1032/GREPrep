@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:get/get.dart';
 
 class DeckInitialLoading extends StatelessWidget {
   const DeckInitialLoading({super.key});
@@ -18,7 +19,7 @@ class DeckInitialLoading extends StatelessWidget {
               children: [
                 Spacer(),
                 Text(
-                  'Hang tight! Our AI is crafting personalized meanings just for you.',
+                  'ai_crafting_meanings'.tr,
                   style: Theme.of(context).textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -26,7 +27,7 @@ class DeckInitialLoading extends StatelessWidget {
                 SpinKitPouringHourGlass(color: Theme.of(context).primaryColor),
                 Spacer(),
                 Text(
-                  'This might take few seconds, but we promise it’s worth the wait.',
+                  'wait_worth_it'.tr,
                   style: Theme.of(context).textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),

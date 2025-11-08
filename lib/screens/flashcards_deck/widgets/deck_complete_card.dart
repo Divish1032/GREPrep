@@ -17,8 +17,8 @@ class DeckCompleteCard extends StatelessWidget {
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeInOut,
       width: double.infinity,
-      height: size.height * 0.65,
-      margin: EdgeInsets.only(top: size.height * 0.02),
+      height: size.height * 0.78,
+      margin: EdgeInsets.only(top: size.height * 0.02, left: size.width * 0.02, right: size.width * 0.02),
       decoration: BoxDecoration(
         color: Theme.of(context).primaryColor,
         // color: Colors.red,
@@ -31,13 +31,13 @@ class DeckCompleteCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Congratulations!!!',
+                'congratulations'.tr,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 4),
               Text(
-                '$deckName completed',
+                '$deckName ${'deck_completed'.tr}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
@@ -45,7 +45,7 @@ class DeckCompleteCard extends StatelessWidget {
 
               CustomButton(
                 onPressed: () => resetDeck(),
-                text: 'Reset Deck',
+                text: 'reset_deck'.tr,
                 borderRadius: 16,
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 backgroundColor: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.white,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../constants/colors.dart';
+import '../../constants/profile_constants.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -19,42 +20,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _selectedNativeLanguage;
   bool _isLoading = false;
 
-  final List<String> _languages = [
-    'English',
-    'Spanish',
-    'French',
-    'German',
-    'Chinese',
-    'Japanese',
-    'Korean',
-    'Hindi',
-    'Arabic',
-    'Russian',
-    'Portuguese',
-    'Italian',
-    'Dutch',
-    'Turkish',
-    'Other',
-  ];
+  // Get translated language list
+  List<String> get _languages => ProfileConstants.languageKeys.map((key) => key.tr).toList();
 
-  final List<String> _countries = [
-    'United States',
-    'United Kingdom',
-    'Canada',
-    'Australia',
-    'India',
-    'China',
-    'Japan',
-    'Germany',
-    'France',
-    'Spain',
-    'Italy',
-    'Brazil',
-    'Mexico',
-    'Russia',
-    'South Korea',
-    'Other',
-  ];
+  // Get translated country list
+  List<String> get _countries => ProfileConstants.countryKeys.map((key) => key.tr).toList();
 
   @override
   void initState() {
@@ -84,16 +54,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               .get();
 
       if (userData.exists) {
+        final username = userData.data()?['username'] ?? '';
+
+        // Convert stored translation keys to current language values
+        final savedCountryKey = userData.data()?['country'] as String?;
+        final savedLanguageKey = userData.data()?['nativeLanguage'] as String?;
+
+        String? countryValue;
+        if (savedCountryKey != null && ProfileConstants.countryKeys.contains(savedCountryKey)) {
+          countryValue = savedCountryKey.tr;
+        }
+
+        String? languageValue;
+        if (savedLanguageKey != null && ProfileConstants.languageKeys.contains(savedLanguageKey)) {
+          languageValue = savedLanguageKey.tr;
+        }
+
         setState(() {
-          _usernameController.text = userData.data()?['username'] ?? '';
-          _selectedCountry = userData.data()?['country'];
-          _selectedNativeLanguage = userData.data()?['nativeLanguage'];
+          _usernameController.text = username;
+          _selectedCountry = countryValue;
+          _selectedNativeLanguage = languageValue;
         });
       }
     } catch (e) {
+      final errorMessage = 'error_loading_profile'.tr;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error loading profile: $e')));
+      ).showSnackBar(SnackBar(content: Text('$errorMessage: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -111,23 +98,41 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         return;
       }
 
+      // Convert translated values back to translation keys for Firestore
+      String? countryKey;
+      if (_selectedCountry != null) {
+        final countryIndex = _countries.indexOf(_selectedCountry!);
+        if (countryIndex != -1) {
+          countryKey = ProfileConstants.countryKeys[countryIndex];
+        }
+      }
+
+      String? languageKey;
+      if (_selectedNativeLanguage != null) {
+        final languageIndex = _languages.indexOf(_selectedNativeLanguage!);
+        if (languageIndex != -1) {
+          languageKey = ProfileConstants.languageKeys[languageIndex];
+        }
+      }
+
       await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
           .update({
             'username': _usernameController.text.trim(),
-            'country': _selectedCountry,
-            'nativeLanguage': _selectedNativeLanguage,
+            'country': countryKey,
+            'nativeLanguage': languageKey,
           });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully')),
+        SnackBar(content: Text('profile_updated_successfully'.tr)),
       );
       Get.back();
     } catch (e) {
+      final errorMessage = 'error_updating_profile'.tr;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error updating profile: $e')));
+      ).showSnackBar(SnackBar(content: Text('$errorMessage: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -141,7 +146,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Edit Profile',
+          'edit_profile'.tr,
           style: TextStyle(
             color: Get.isDarkMode ? Colors.white : AppColors.primary,
             fontWeight: FontWeight.w500,
@@ -368,9 +373,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       ),
                                     ),
                                   )
-                                  : const Text(
-                                    'Update Profile',
-                                    style: TextStyle(
+                                  : Text(
+                                    'update_profile'.tr,
+                                    style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),

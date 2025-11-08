@@ -101,7 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       SizedBox(height: size.height * 0.012),
                       Text(
-                        'GRE Vocabulary\nFlashcards',
+                        'app_title'.tr,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,

@@ -26,7 +26,8 @@ class DeckCard extends StatelessWidget {
         for (var wordId in deckWordIds) {
           AppWordActivity? wordActivity = appState.wordActivity[wordId];
           if (wordActivity != null) {
-            mastered = wordActivity.reps >= 3 ? mastered + 1 : mastered;
+            // Fixed: Use >= 4 to match updated SRA algorithm (3 successful reviews before mastery)
+            mastered = wordActivity.reps >= 4 ? mastered + 1 : mastered;
             viewed = wordActivity.viewed ? viewed + 1 : viewed;
           }
         }
@@ -65,7 +66,7 @@ class DeckCard extends StatelessWidget {
                           ),
                           Spacer(),
                           Text(
-                            isDeckNew ? '$total words' : '${(mastered / total * 100).toStringAsFixed(0)}%',
+                            isDeckNew ? '$total ${'words'.tr}' : '${(mastered / total * 100).toStringAsFixed(0)}%',
                             style: Theme.of(
                               context,
                             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 18),
@@ -73,7 +74,7 @@ class DeckCard extends StatelessWidget {
                           if (!isDeckNew) ...{
                             SizedBox(width: 4),
                             Tooltip(
-                              message: "Words mastered",
+                              message: 'words_mastered_tooltip'.tr,
                               triggerMode: TooltipTriggerMode.tap,
                               child: Icon(FontAwesomeIcons.circleInfo, size: 14),
                             ),
@@ -83,7 +84,7 @@ class DeckCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       if (!isDeckNew && !isDeckCompleted) ...{
                         Text(
-                          '$viewed of $total words viewed',
+                          'x_of_y_words_viewed'.tr.replaceAll('@viewed', '$viewed').replaceAll('@total', '$total'),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(),
                         ),
                         const SizedBox(height: 4),
@@ -128,10 +129,10 @@ class DeckCard extends StatelessWidget {
                       Spacer(),
                       Text(
                         isDeckNew
-                            ? 'Start Your Practice'
+                            ? 'start_your_practice'.tr
                             : isDeckCompleted
-                            ? 'Mastered $total words'
-                            : 'Resume Your Practice',
+                            ? 'mastered_x_words'.tr.replaceAll('@count', '$total')
+                            : 'resume_your_practice'.tr,
                         style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite, fontSize: 15),
                       ),
                       SizedBox(width: 8),

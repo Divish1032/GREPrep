@@ -40,16 +40,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       String errorMessage;
       switch (e.code) {
         case 'user-not-found':
-          errorMessage = 'No account found with this email address.';
+          errorMessage = 'no_account_found'.tr;
           break;
         case 'invalid-email':
-          errorMessage = 'The email address is not valid.';
+          errorMessage = 'invalid_email_address'.tr;
           break;
         case 'too-many-requests':
-          errorMessage = 'Too many attempts. Please try again later.';
+          errorMessage = 'too_many_attempts'.tr;
           break;
         default:
-          errorMessage = e.message ?? 'An unknown error occurred.';
+          errorMessage = e.message ?? 'unknown_error'.tr;
       }
       if (mounted) {
         ScaffoldMessenger.of(
@@ -59,8 +59,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('An unexpected error occurred. Please try again.'),
+          SnackBar(
+            content: Text('unexpected_error_try_again'.tr),
           ),
         );
       }

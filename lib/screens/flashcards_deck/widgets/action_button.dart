@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../constants/colors.dart';
 
@@ -8,14 +9,18 @@ class AnimatedFlashcardButtons extends StatefulWidget {
   final Function onDoNotKnowTapped;
   final Function onKnowTapped;
   final Function showMeaning;
+  final Function showHint;
   final bool isMeaningVisible;
+  final bool isHintVisible;
 
   const AnimatedFlashcardButtons({
     super.key,
     required this.onDoNotKnowTapped,
     required this.onKnowTapped,
     required this.showMeaning,
+    required this.showHint,
     required this.isMeaningVisible,
+    required this.isHintVisible,
   });
 
   @override
@@ -29,7 +34,7 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
   @override
   void initState() {
     super.initState();
-    _fillController = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000))
+    _fillController = AnimationController(vsync: this, duration: const Duration(milliseconds: 200))
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
           setState(() => _showMeaningButtonActive = true);
@@ -50,6 +55,7 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
     try {
       widget.onKnowTapped();
       _fillController.reset();
+      setState(() => _showMeaningButtonActive = false);
       await Future.delayed(Duration(milliseconds: 700));
       _fillController.forward(from: 0);
     } catch (e) {
@@ -61,6 +67,7 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
     try {
       widget.onDoNotKnowTapped();
       _fillController.reset();
+      setState(() => _showMeaningButtonActive = false);
       await Future.delayed(Duration(milliseconds: 700));
       _fillController.forward(from: 0);
     } catch (e) {
@@ -71,63 +78,107 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
+
+    // Before showing meaning - show hint button and show meaning button
     if (!widget.isMeaningVisible) {
-      return GestureDetector(
-        onTap: () {
-          if (_showMeaningButtonActive) {
-            _showMeaningButtonActive = false;
-            widget.showMeaning();
-          }
-        },
-        child: SizedBox(
-          height: 56,
-          child: Stack(
-            children: [
-              Container(
-                height: 56,
-                decoration: BoxDecoration(
-                  color: _showMeaningButtonActive ? AppColors.resumeCardBackgroundColor : Colors.grey.shade500,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-                ),
-              ),
-              if (!_showMeaningButtonActive)
-                AnimatedBuilder(
-                  animation: _fillController,
-                  builder: (context, child) {
-                    final progress = _fillController.value;
-                    return Align(
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: progress,
-                        child: Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: !_showMeaningButtonActive ? AppColors.resumeCardBackgroundColor : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
+      return Row(
+        children: [
+          // Hint button (left side - optional)
+          if (!widget.isHintVisible)
+            Expanded(
+              flex: 1,
+              child: GestureDetector(
+                onTap: () {
+                  if (_showMeaningButtonActive) {
+                    widget.showHint();
+                  }
+                },
+                child: Container(
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: _showMeaningButtonActive ? Colors.orange.shade400 : Colors.grey.shade500,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
+                  ),
+                  child: Center(
+                    child: Text(
+                      "flashcard_hint".tr,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
                       ),
-                    );
-                  },
-                ),
-              SizedBox(
-                height: 56,
-                child: Center(
-                  child: Text(
-                    "Show Meaning",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
+          if (!widget.isHintVisible) SizedBox(width: 8),
+          // Show meaning button (right side or full width)
+          Expanded(
+            flex: widget.isHintVisible ? 1 : 2,
+            child: GestureDetector(
+              onTap: () {
+                if (_showMeaningButtonActive) {
+                  setState(() => _showMeaningButtonActive = false);
+                  widget.showMeaning();
+                }
+              },
+              child: SizedBox(
+                height: 56,
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: _showMeaningButtonActive ? AppColors.resumeCardBackgroundColor : Colors.grey.shade500,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
+                      ),
+                    ),
+                    if (!_showMeaningButtonActive)
+                      AnimatedBuilder(
+                        animation: _fillController,
+                        builder: (context, child) {
+                          final progress = _fillController.value;
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: FractionallySizedBox(
+                              widthFactor: progress,
+                              child: Container(
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color:
+                                      !_showMeaningButtonActive
+                                          ? AppColors.resumeCardBackgroundColor
+                                          : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    SizedBox(
+                      height: 56,
+                      child: Center(
+                        child: Text(
+                          "flashcard_show_meaning".tr,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       );
     }
 
@@ -149,7 +200,7 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
               ),
               child: Center(
                 child: Text(
-                  "I Didn’t Know",
+                  "flashcard_didnt_know".tr,
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
                 ),
               ),
@@ -167,7 +218,10 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
                 boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
               ),
               child: Center(
-                child: Text("I Knew", style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white)),
+                child: Text(
+                  "flashcard_knew".tr,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
+                ),
               ),
             ),
           ),

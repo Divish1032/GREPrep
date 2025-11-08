@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:gre_prep/widgets/custom_button.dart';
 
 class ErrorScreen extends StatelessWidget {
@@ -29,7 +30,7 @@ class ErrorScreen extends StatelessWidget {
               const SizedBox(height: 24),
               CustomButton(
                 onPressed: () => onReload(),
-                text: 'Reload',
+                text: 'reload'.tr,
                 textColor: Colors.white,
                 icon: Icon(Icons.refresh, color: Colors.white),
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
