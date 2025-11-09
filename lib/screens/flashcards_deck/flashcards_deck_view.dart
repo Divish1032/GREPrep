@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -209,7 +210,12 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                                     context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
                                   }
 
-                                  setState(() => _showMeaning = false);
+                                  HapticFeedback.lightImpact();
+
+                                  setState(() {
+                                    _showMeaning = false;
+                                    _showHint = false;
+                                  });
                                   await Future.delayed(Duration(milliseconds: 400));
                                 },
                                 onKnowTapped: () async {
@@ -225,6 +231,8 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
                                   if (reps == 0 && isWordNew) {
                                     context.read<DeckBloc>().add(LastSessionDataUpdate(viewedWords.length + 1));
                                   }
+
+                                  HapticFeedback.lightImpact();
 
                                   setState(() {
                                     _showMeaning = false;
@@ -274,99 +282,100 @@ class _FlashcardsDeckViewState extends State<FlashcardsDeckView> with TickerProv
 
     showModalBottomSheet(
       context: context,
-      useSafeArea: true,
       enableDrag: true,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Text('progress_overview'.tr, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 22)),
-              SizedBox(height: 20),
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Text('progress_overview'.tr, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 22)),
+                SizedBox(height: 20),
 
-              // 1. Session Stats
-              Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Get.isDarkMode ? AppColors.bgDarkSecondary : Colors.blue.shade100),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'todays_session'.tr,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Get.isDarkMode ? Colors.blue.shade300 : Colors.blue.shade900,
+                // 1. Session Stats
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Get.isDarkMode ? AppColors.bgDarkSecondary : Colors.blue.shade100),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'todays_session'.tr,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Get.isDarkMode ? Colors.blue.shade300 : Colors.blue.shade900,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _SessionStatItem(
-                          icon: Icons.visibility,
-                          label: 'deck_viewed'.tr,
-                          value: '${viewedWords.length}',
-                        ),
-                        _SessionStatItem(icon: Icons.fiber_new, label: 'deck_remaining'.tr, value: '$newWordsCount'),
-                        _SessionStatItem(
-                          icon: Icons.check_circle,
-                          label: 'deck_mastered'.tr,
-                          value: '${masteredWords.length}',
-                          color: Colors.green,
-                        ),
-                      ],
-                    ),
-                  ],
+                      SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _SessionStatItem(
+                            icon: Icons.visibility,
+                            label: 'deck_viewed'.tr,
+                            value: '${viewedWords.length}',
+                          ),
+                          _SessionStatItem(icon: Icons.fiber_new, label: 'deck_remaining'.tr, value: '$newWordsCount'),
+                          _SessionStatItem(
+                            icon: Icons.check_circle,
+                            label: 'deck_mastered'.tr,
+                            value: '${masteredWords.length}',
+                            color: Colors.green,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(height: 20),
+                SizedBox(height: 20),
 
-              // 2. Visual Breakdown Chart
-              Text('deck_breakdown'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              SizedBox(height: 12),
-              _VisualBreakdownBar(
-                learning: learningWords.length,
-                reviewing: reviewingWords.length,
-                mastered: masteredWords.length,
-                total: totalWordsCount,
-              ),
-              SizedBox(height: 20),
+                // 2. Visual Breakdown Chart
+                Text('deck_breakdown'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                SizedBox(height: 12),
+                _VisualBreakdownBar(
+                  learning: learningWords.length,
+                  reviewing: reviewingWords.length,
+                  mastered: masteredWords.length,
+                  total: totalWordsCount,
+                ),
+                SizedBox(height: 20),
 
-              // 3. Clickable Learning/Reviewing/Mastered Counts
-              Text('word_categories'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              SizedBox(height: 12),
-              _ClickableStatusRow(
-                label: 'deck_learning'.tr,
-                words: learningWords,
-                dotColor: Colors.blue,
-                total: totalWordsCount,
-              ),
-              SizedBox(height: 8),
-              _ClickableStatusRow(
-                label: 'deck_reviewing'.tr,
-                words: reviewingWords,
-                dotColor: Colors.orange,
-                total: totalWordsCount,
-              ),
-              SizedBox(height: 8),
-              _ClickableStatusRow(
-                label: 'deck_mastered'.tr,
-                words: masteredWords,
-                dotColor: Colors.green,
-                total: totalWordsCount,
-              ),
-              SizedBox(height: 12),
-            ],
+                // 3. Clickable Learning/Reviewing/Mastered Counts
+                Text('word_categories'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                SizedBox(height: 12),
+                _ClickableStatusRow(
+                  label: 'deck_learning'.tr,
+                  words: learningWords,
+                  dotColor: Colors.blue,
+                  total: totalWordsCount,
+                ),
+                SizedBox(height: 8),
+                _ClickableStatusRow(
+                  label: 'deck_reviewing'.tr,
+                  words: reviewingWords,
+                  dotColor: Colors.orange,
+                  total: totalWordsCount,
+                ),
+                SizedBox(height: 8),
+                _ClickableStatusRow(
+                  label: 'deck_mastered'.tr,
+                  words: masteredWords,
+                  dotColor: Colors.green,
+                  total: totalWordsCount,
+                ),
+                SizedBox(height: 12),
+              ],
+            ),
           ),
         );
       },
@@ -522,28 +531,30 @@ class _ClickableStatusRow extends StatelessWidget {
                   showDragHandle: true,
                   isScrollControlled: true,
                   builder: (context) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            Text('$label ${'words'.tr}', style: Theme.of(context).textTheme.headlineSmall),
-                            SizedBox(height: 12),
-                            ListView.builder(
-                              itemCount: words.length,
-                              shrinkWrap: true,
-                              physics: NeverScrollableScrollPhysics(),
-                              itemBuilder: (_, index) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                  child: Text(
-                                    '${index + 1}. ${words[index].text}',
-                                    style: Theme.of(context).textTheme.bodyLarge,
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
+                    return SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              Text('$label ${'words'.tr}', style: Theme.of(context).textTheme.headlineSmall),
+                              SizedBox(height: 12),
+                              ListView.builder(
+                                itemCount: words.length,
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemBuilder: (_, index) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                    child: Text(
+                                      '${index + 1}. ${words[index].text}',
+                                      style: Theme.of(context).textTheme.bodyLarge,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

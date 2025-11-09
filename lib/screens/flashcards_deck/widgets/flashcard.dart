@@ -62,7 +62,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                 allowedSwipeDirection: AllowedSwipeDirection.symmetric(horizontal: true),
                 cardsCount: state.wordList.length,
                 isDisabled: true,
-                numberOfCardsDisplayed: state.wordList.length >= 2 ? 2 : 1,
+                numberOfCardsDisplayed: state.wordList.isNotEmpty ? 1 : 0,
                 isLoop: false,
                 backCardOffset: Offset(0, 0),
                 padding: EdgeInsets.symmetric(vertical: size.height * 0.02, horizontal: size.width * 0.02),
@@ -117,13 +117,13 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                     children: [
                       Expanded(
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOut,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.linear,
                           width: double.infinity,
                           decoration: BoxDecoration(
                             color: Theme.of(context).primaryColor,
                             // color: Colors.red,
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: Center(
                             child: Padding(
@@ -176,8 +176,8 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                         ),
                       ),
                       AnimatedSize(
-                        duration: const Duration(milliseconds: 400),
-                        curve: Curves.easeInOut,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.linear,
                         child:
                             (widget.showHint || widget.showMeaning)
                                 ? Transform.translate(
@@ -186,7 +186,7 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                                     padding: const EdgeInsets.all(16),
                                     decoration: BoxDecoration(
                                       color: Get.isDarkMode ? AppColors.bgDarkTertiary : Colors.white,
-                                      borderRadius: BorderRadius.all(Radius.circular(20)),
+                                      borderRadius: BorderRadius.all(Radius.circular(12)),
                                     ),
                                     constraints: BoxConstraints(maxHeight: size.height * 0.54),
                                     child: SingleChildScrollView(
@@ -240,9 +240,15 @@ class _FlashCardWidgetState extends State<FlashCardWidget> {
                                             if (word.meaning != null)
                                               FlashcardMeaningTile(label: '${'meaning'.tr}:', text: word.meaning!),
                                             if (word.customMeaning != null)
-                                              FlashcardMeaningTile(label: '${'custom_meaning'.tr}:', text: word.customMeaning!),
+                                              FlashcardMeaningTile(
+                                                label: '${'custom_meaning'.tr}:',
+                                                text: word.customMeaning!,
+                                              ),
                                             if (word.example != null)
-                                              FlashcardMeaningTile(label: '${'examples'.tr}:', listTexts: word.example!),
+                                              FlashcardMeaningTile(
+                                                label: '${'examples'.tr}:',
+                                                listTexts: word.example!,
+                                              ),
                                             // Show SRA visibility indicator
                                             if (nextReviewText.isNotEmpty) ...[
                                               SizedBox(height: 12),

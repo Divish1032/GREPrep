@@ -361,7 +361,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             if (_isSocialSignInLoading)
               Container(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 child: const Center(
                   child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
                 ),

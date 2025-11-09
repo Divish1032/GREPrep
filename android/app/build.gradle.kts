@@ -12,10 +12,10 @@ plugins {
 }
 
 // 1. Load the key.properties file
-//val keystorePropertiesFile = rootProject.file("key.properties")
-//val keystoreProperties = Properties().apply {
-//    FileInputStream(keystorePropertiesFile).use { load(it) }
-//}
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties().apply {
+    FileInputStream(keystorePropertiesFile).use { load(it) }
+}
 
 android {
     namespace = "com.gre.prep.gre_prep"
@@ -44,10 +44,10 @@ android {
 
     signingConfigs {
         create("release") {
-//            keyAlias = keystoreProperties["keyAlias"] as String
-//            keyPassword = keystoreProperties["keyPassword"] as String
-//            storeFile = file(keystoreProperties["storeFile"] as String)
-//            storePassword = keystoreProperties["storePassword"] as String
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+            storeFile = file(keystoreProperties["storeFile"] as String)
+            storePassword = keystoreProperties["storePassword"] as String
         }
     }
 

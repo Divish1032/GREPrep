@@ -4,6 +4,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:gre_prep/blocs/auth/auth_bloc.dart';
 import 'package:gre_prep/constants/colors.dart';
+
 import '../../routes/app_routes.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -40,23 +41,18 @@ class _SplashScreenState extends State<SplashScreen> {
         // For AuthInitial and AuthLoading states, stay on splash screen
       },
       child: Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Text(
-                'app_name'.tr,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 60.0),
-              SpinKitDoubleBounce(
-                color: AppColors.accent,
-                size: 50.0,
-                duration: const Duration(milliseconds: 2200),
-              ),
-            ],
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Text('app_name'.tr, style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 60.0),
+                SpinKitDoubleBounce(color: AppColors.accent, size: 50.0, duration: const Duration(milliseconds: 2200)),
+              ],
+            ),
           ),
         ),
       ),

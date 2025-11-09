@@ -34,7 +34,7 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
   @override
   void initState() {
     super.initState();
-    _fillController = AnimationController(vsync: this, duration: const Duration(milliseconds: 200))
+    _fillController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
           setState(() => _showMeaningButtonActive = true);
@@ -81,104 +81,107 @@ class _AnimatedFlashcardButtonsState extends State<AnimatedFlashcardButtons> wit
 
     // Before showing meaning - show hint button and show meaning button
     if (!widget.isMeaningVisible) {
-      return Row(
-        children: [
-          // Hint button (left side - optional)
-          if (!widget.isHintVisible)
-            Expanded(
-              flex: 1,
-              child: GestureDetector(
-                onTap: () {
-                  if (_showMeaningButtonActive) {
-                    widget.showHint();
-                  }
-                },
-                child: Container(
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: _showMeaningButtonActive ? Colors.orange.shade400 : Colors.grey.shade500,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-                  ),
-                  child: Center(
-                    child: Text(
-                      "flashcard_hint".tr,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
-                      ),
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: size.width * 0.02),
+        child: Row(
+          children: [
+            // Hint button (left side - optional)
+            if (!widget.isHintVisible)
+              Expanded(
+                flex: 1,
+                child: GestureDetector(
+                  onTap: () {
+                    if (_showMeaningButtonActive) {
+                      widget.showHint();
+                    }
+                  },
+                  child: Container(
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: _showMeaningButtonActive ? Colors.orange.shade400 : Colors.grey.shade500,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
                     ),
-                  ),
-                ),
-              ),
-            ),
-          if (!widget.isHintVisible) SizedBox(width: 8),
-          // Show meaning button (right side or full width)
-          Expanded(
-            flex: widget.isHintVisible ? 1 : 2,
-            child: GestureDetector(
-              onTap: () {
-                if (_showMeaningButtonActive) {
-                  setState(() => _showMeaningButtonActive = false);
-                  widget.showMeaning();
-                }
-              },
-              child: SizedBox(
-                height: 56,
-                child: Stack(
-                  children: [
-                    Container(
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: _showMeaningButtonActive ? AppColors.resumeCardBackgroundColor : Colors.grey.shade500,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-                      ),
-                    ),
-                    if (!_showMeaningButtonActive)
-                      AnimatedBuilder(
-                        animation: _fillController,
-                        builder: (context, child) {
-                          final progress = _fillController.value;
-                          return Align(
-                            alignment: Alignment.centerLeft,
-                            child: FractionallySizedBox(
-                              widthFactor: progress,
-                              child: Container(
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color:
-                                      !_showMeaningButtonActive
-                                          ? AppColors.resumeCardBackgroundColor
-                                          : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    SizedBox(
-                      height: 56,
-                      child: Center(
-                        child: Text(
-                          "flashcard_show_meaning".tr,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
-                          ),
+                    child: Center(
+                      child: Text(
+                        "flashcard_hint".tr,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ),
+            if (!widget.isHintVisible) SizedBox(width: 8),
+            // Show meaning button (right side or full width)
+            Expanded(
+              flex: widget.isHintVisible ? 1 : 2,
+              child: GestureDetector(
+                onTap: () {
+                  if (_showMeaningButtonActive) {
+                    setState(() => _showMeaningButtonActive = false);
+                    widget.showMeaning();
+                  }
+                },
+                child: SizedBox(
+                  height: 56,
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: _showMeaningButtonActive ? AppColors.resumeCardBackgroundColor : Colors.grey.shade500,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
+                        ),
+                      ),
+                      if (!_showMeaningButtonActive)
+                        AnimatedBuilder(
+                          animation: _fillController,
+                          builder: (context, child) {
+                            final progress = _fillController.value;
+                            return Align(
+                              alignment: Alignment.centerLeft,
+                              child: FractionallySizedBox(
+                                widthFactor: progress,
+                                child: Container(
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    color:
+                                        !_showMeaningButtonActive
+                                            ? AppColors.resumeCardBackgroundColor
+                                            : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      SizedBox(
+                        height: 56,
+                        child: Center(
+                          child: Text(
+                            "flashcard_show_meaning".tr,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: _showMeaningButtonActive ? Colors.white : Colors.grey.shade300,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
 
