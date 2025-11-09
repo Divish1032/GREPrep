@@ -15,6 +15,14 @@ class AppTheme {
       linearMinHeight: 8,
       borderRadius: BorderRadius.circular(12),
     ),
+    appBarTheme: AppBarTheme(
+      iconTheme: IconThemeData(color: AppColors.textColor),
+      backgroundColor: AppColors.bgLight,
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.primaryWhite,
+      surfaceTintColor: AppColors.primaryWhite,
+    ),
     listTileTheme: ListTileThemeData(textColor: AppColors.textColor, iconColor: AppColors.iconColor),
     textTheme: _baseLight.textTheme.apply(bodyColor: AppColors.textColor, displayColor: AppColors.textColor),
     colorScheme: ColorScheme.light(primary: AppColors.primary, secondary: AppColors.accent),
@@ -23,14 +31,25 @@ class AppTheme {
   static final darkTheme = ThemeData(
     brightness: Brightness.dark,
     primaryColor: AppColors.primary,
-    appBarTheme: AppBarTheme(backgroundColor: AppColors.bgDark),
+    appBarTheme: AppBarTheme(
+      backgroundColor: AppColors.bgDark,
+      foregroundColor: Colors.white,
+    ),
     scaffoldBackgroundColor: AppColors.bgDark,
+    cardTheme: CardThemeData(
+      color: AppColors.bgDarkSecondary,
+      surfaceTintColor: AppColors.bgDarkSecondary,
+    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      linearTrackColor: AppColors.bgDarkSecondary,
+      linearTrackColor: AppColors.progressBarTrackBackgroundDark,
       linearMinHeight: 8,
       borderRadius: BorderRadius.circular(12),
     ),
     drawerTheme: DrawerThemeData(backgroundColor: AppColors.bgDark),
-    colorScheme: ColorScheme.dark(primary: AppColors.primary, secondary: AppColors.accent),
+    colorScheme: ColorScheme.dark(
+      primary: AppColors.primary,
+      secondary: AppColors.accent,
+      surface: AppColors.bgDarkSecondary,
+    ),
   );
 }

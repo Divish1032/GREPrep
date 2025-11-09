@@ -12,7 +12,36 @@
           "package_name": "com.gre.prep.gre_prep"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "256772951674-2heg96mknn9denaviceurgpl4ngg9i50.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gre.prep.gre_prep",
+            "certificate_hash": "c20bb2fa898bca20f341dbe4f98f03480433d88c"
+          }
+        },
+        {
+          "client_id": "256772951674-crjni4idnvt6gd8fcnsjl6jqbb0g75sm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gre.prep.gre_prep",
+            "certificate_hash": "18c16b5860e7af546da87e6e792f116a9f16b9f4"
+          }
+        },
+        {
+          "client_id": "256772951674-sr8kjkdgemst6d9hi82oe6iaac9knfp6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gre.prep.gre_prep",
+            "certificate_hash": "b0a30c23ce989b7f72f74ef7859ff41c1cc42673"
+          }
+        },
+        {
+          "client_id": "256772951674-d1crp4bnmrqt9crs4btalnsrsiou5jh0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAQxf4TvYPVRqkB8UcDKMWAxaipi4RY23w"
@@ -20,7 +49,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "256772951674-d1crp4bnmrqt9crs4btalnsrsiou5jh0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "256772951674-58nnr0j123iikieft8v91tl0bhf9au98.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.gre.prep.grePrep"
+              }
+            }
+          ]
         }
       }
     }

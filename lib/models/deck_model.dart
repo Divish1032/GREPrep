@@ -23,6 +23,7 @@ class Deck extends Equatable {
   static const empty = Deck(id: '', deckName: '', words: [], wordCount: 0, sequenceOrder: 1);
 
   bool get isEmpty => this == empty;
+
   bool get isNotEmpty => this != empty;
 
   factory Deck.fromMap(Map<String, dynamic> map) {
@@ -39,5 +40,15 @@ class Deck extends Equatable {
     if (id.isEmpty || words.isEmpty || deckName.isEmpty) return empty;
 
     return Deck(id: id, deckName: deckName, words: words, sequenceOrder: sequenceOrder, wordCount: wordCount);
+  }
+
+  Deck copyWith({List<Word>? words}) {
+    return Deck(
+      id: id,
+      deckName: deckName,
+      sequenceOrder: sequenceOrder,
+      wordCount: wordCount,
+      words: words ?? this.words,
+    );
   }
 }

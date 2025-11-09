@@ -26,7 +26,8 @@ class DeckCard extends StatelessWidget {
         for (var wordId in deckWordIds) {
           AppWordActivity? wordActivity = appState.wordActivity[wordId];
           if (wordActivity != null) {
-            mastered = wordActivity.reps >= 3 ? mastered + 1 : mastered;
+            // Fixed: Use >= 4 to match updated SRA algorithm (3 successful reviews before mastery)
+            mastered = wordActivity.reps >= 4 ? mastered + 1 : mastered;
             viewed = wordActivity.viewed ? viewed + 1 : viewed;
           }
         }
@@ -38,14 +39,14 @@ class DeckCard extends StatelessWidget {
             Get.toNamed(Routes.flashcardsDeck, parameters: {'deckId': deck.id});
           },
           child: Card(
-            margin: const EdgeInsets.symmetric(vertical: 4),
             elevation: 4,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             color:
                 isDeckNew
-                    ? Color(0xFFD4D8E0)
+                    ? (Get.isDarkMode ? AppColors.deckNewDark : AppColors.deckNewLight)
                     : isDeckCompleted
-                    ? Color(0xfffac4c5)
-                    : Color(0xFFFAE9B9),
+                    ? (Get.isDarkMode ? AppColors.deckCompletedDark : AppColors.deckCompletedLight)
+                    : (Get.isDarkMode ? AppColors.deckInProgressDark : AppColors.deckInProgressLight),
             child: Column(
               children: [
                 Padding(
@@ -55,23 +56,25 @@ class DeckCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(FontAwesomeIcons.solidCircle, size: 10),
+                          Icon(FontAwesomeIcons.solidCircle, size: 6),
                           SizedBox(width: 12),
                           Text(
                             deck.deckName,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500, fontSize: 18),
                           ),
                           Spacer(),
                           Text(
-                            isDeckNew ? '$total words' : '${(mastered / total * 100).toStringAsFixed(0)}%',
+                            isDeckNew ? '$total ${'words'.tr}' : '${(mastered / total * 100).toStringAsFixed(0)}%',
                             style: Theme.of(
                               context,
-                            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 20),
+                            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 18),
                           ),
                           if (!isDeckNew) ...{
                             SizedBox(width: 4),
                             Tooltip(
-                              message: "Words mastered",
+                              message: 'words_mastered_tooltip'.tr,
                               triggerMode: TooltipTriggerMode.tap,
                               child: Icon(FontAwesomeIcons.circleInfo, size: 14),
                             ),
@@ -81,7 +84,7 @@ class DeckCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       if (!isDeckNew && !isDeckCompleted) ...{
                         Text(
-                          '$viewed of $total words viewed',
+                          'x_of_y_words_viewed'.tr.replaceAll('@viewed', '$viewed').replaceAll('@total', '$total'),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(),
                         ),
                         const SizedBox(height: 4),
@@ -91,8 +94,9 @@ class DeckCard extends StatelessWidget {
                           builder: (context, value, _) {
                             return LinearProgressIndicator(
                               value: value,
-                              color: Color(0xFFEFB805),
-                              backgroundColor: Colors.grey.shade100,
+                              color: Get.isDarkMode ? AppColors.deckFooterInProgressDark : AppColors.deckFooterInProgress,
+                              backgroundColor:
+                                  Get.isDarkMode ? AppColors.progressBarTrackBackgroundDark : Colors.grey.shade100,
                             );
                           },
                         ),
@@ -104,11 +108,11 @@ class DeckCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color:
                         isDeckNew
-                            ? AppColors.accent
+                            ? (Get.isDarkMode ? AppColors.deckFooterNewDark : AppColors.deckFooterNew)
                             : isDeckCompleted
-                            ? Color(0xffec6b6e)
-                            : Color(0xFFEFB805),
-                    borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12)),
+                            ? (Get.isDarkMode ? AppColors.deckFooterCompletedDark : AppColors.deckFooterCompleted)
+                            : (Get.isDarkMode ? AppColors.deckFooterInProgressDark : AppColors.deckFooterInProgress),
+                    borderRadius: BorderRadius.only(bottomLeft: Radius.circular(8), bottomRight: Radius.circular(8)),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Row(
@@ -125,11 +129,11 @@ class DeckCard extends StatelessWidget {
                       Spacer(),
                       Text(
                         isDeckNew
-                            ? 'Start Your Practice'
+                            ? 'start_your_practice'.tr
                             : isDeckCompleted
-                            ? 'Mastered $total words'
-                            : 'Resume Your Practice',
-                        style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite),
+                            ? 'mastered_x_words'.tr.replaceAll('@count', '$total')
+                            : 'resume_your_practice'.tr,
+                        style: context.textTheme.titleMedium?.copyWith(color: AppColors.primaryWhite, fontSize: 15),
                       ),
                       SizedBox(width: 8),
                       Icon(FontAwesomeIcons.arrowRight, color: AppColors.primaryWhite, size: 16),
